@@ -85,7 +85,7 @@ COMMON+CITY+SHADOW+LIGHTS+WETG+`in vec2 q;in vec4 k;in vec3 w;in float al;unifor
   if(px<.1){float f=smoothstep(.1,.01,px);if(W<14.){c=mix(c,vec3(.36,.33,.29)*(1.+.2*(ns(p*30.)-.5)),smoothstep(W-.9,W-.82,x)*f);c=mix(c,vec3(.6),smoothstep(.09,.05,x)*step(.5,fract(q.y/6.))*f*.8);}}
  if(uSolid>.5)c=c*.9+.012;else{c*=uAmb+uSunC*max(uSun.z,0.)*shad(w,vec3(0,0,1));
   float lamp=W>7.?.62:.24;float pool=mix(.35+.9*pow(.5+.5*cos(q.y*.157),3.),.7,smoothstep(3.,14.,px));c+=uNight*mix(vec3(1.,.66,.36)*lamp*.17,vec3(1.,.50,.16)*lamp,smoothstep(.02,2.5,px))*pool;}
- if(uWet>.01&&px<6.)c=wetG(c,w,p,px,1.,1.2,W<9.?16.:45.);float hot=1.-smoothstep(k.z+.012,k.z+.03,uT);c=mix(c,ORG,hot*.85);aa*=smoothstep(W,W-max(px,.3),x)*.0+1.;o=vec4(fin(c,w),aa*(W<7.?.85:1.));}`],
+ if(uWet>.01&&px<6.)c=wetG(c,w,p,px,1.,1.2,W<9.?16.:45.);float hot=1.-smoothstep(k.z+.012,k.z+.03,uT);c=mix(c,ORG,hot*.85);aa*=smoothstep(W,W-max(px,.3),x)*.0+1.;o=vec4(fin(c,w),aa*(W<7.?mix(1.,.85,smoothstep(.3,2.5,px)):1.));}`],
 build:[COMMON+CITY+`layout(location=0)in vec3 v;layout(location=1)in vec3 n;layout(location=2)in vec2 p;layout(location=3)in float h;layout(location=4)in vec2 s;layout(location=5)in float r;layout(location=6)in vec3 toe;
 out vec3 w,N;out vec4 L;uniform vec4 uHide;flat out vec4 I;flat out vec3 J;void main(){float o=toe.y/255.;float g=smoothstep(o,o+.03,uT);float a=r/256.*3.14159265;float c=cos(a),sn=sin(a);vec2 l=v.xy*s;float H=h*.1;float z=v.z*H*g*(1.+.12*sin(g*3.1416));
  w=vec3((p-.5)*uS+vec2(l.x*c-l.y*sn,l.x*sn+l.y*c),z)-uEye;N=vec3(n.x*c-n.y*sn,n.x*sn+n.y*c,n.z);L=vec4(l,v.z*H,abs(n.x)>abs(n.y)?l.y+n.x*200.:l.x+n.y*300.+97.);I=vec4(toe.x,toe.z/255.,H,1.-smoothstep(o+.026,o+.045,uT));J=vec3(s*.5,p.x*913.+p.y*377.);
