@@ -22,6 +22,8 @@ void main(){vec3 n=normalize(N),v=-normalize(w);if(dot(n,v)<-.2)n=-n;float px=le
   c=mix(c,vec3(.42,.25,.11),max(max(seam,pk),hm)*.6*smoothstep(.003,.0007,px)*step(.0,sin(q.z*1600.+q.x*1600.)+.6));r=.86;sheen=.06;}
  else if(t==3){c=uShoe;float f1=smoothstep(.002,.0006,px);c*=.95+.06*n3(q*300.);float ln=smoothstep(.0011,.0004,abs(q.y-.128+(q.z-.05)*.6))+smoothstep(.0011,.0004,abs(q.y+.018+(q.z-.05)*.25));c*=1.-.35*min(ln,1.)*f1;r=.45;}
  else if(t==4){c=mix(uShoe,vec3(.72,.70,.66),.6);c*=1.-.25*step(.75,sin(q.z*900.))*smoothstep(.002,.0007,px)*step(q.z,.026);r=.65;}
+ else if(t==7){c=uPants;float f1=smoothstep(.0012,.0003,px);vec2 u=vec2(q.x+q.y,q.z)*1500.;c*=.94+.10*n3(q*30.);c*=1.-.08*f1*(sin(u.x)*sin(u.y)*.5+.5);r=.8;sheen=.3;}
+ else if(t==8){c=vec3(.014);c*=.7+.6*step(.5,fract((q.x+q.z*3.)*160.));r=.5;}
  else{c=uHair;float s1=n3(vec3(q.xy*420.,q.z*70.));c*=.55+.9*s1;n=normalize(n+(T*(s1-.5))*.9);r=.55;}
  float s=shad(w,n),nl=dot(n,uSun);vec3 sun=uSunC*s;vec3 amb=(uAmb*(.62+.38*n.z)+vec3(.42,.33,.24)*(uAmb+uSunC*max(uSun.z,0.)*.55)*(.30-.30*n.z))*uIn.x;
  vec3 lampL=vec3(1.,.74,.48)*uIn.y;float ln=.5+.5*dot(n,normalize(vec3(.25,.15,.93)));

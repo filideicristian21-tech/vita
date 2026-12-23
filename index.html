@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8">
+<html lang="it"><head><meta charset="utf-8"><meta name="versione" content="6a7bb0384b">
 <title>Vita a Dubai</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
@@ -19,9 +19,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 #top .r{display:flex;gap:12px;align-items:baseline}#ck{font-size:25px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}#mn{font-weight:600;font-variant-numeric:tabular-nums}
 .nd{display:grid;grid-template-columns:62px 84px;gap:3px 8px;font-size:13px;align-items:center}.nd i{height:7px;border-radius:4px;background:#0007;overflow:hidden}.nd b{display:block;height:100%;background:#fff;border-radius:4px}.nd b.low{background:var(--ac)}
 .land .nd{grid-template-columns:repeat(4,62px);grid-auto-flow:column;grid-template-rows:auto auto;gap:2px 10px}
-#toast{position:absolute;left:50%;top:calc(142px + var(--st));transform:translate(-50%,-8px);opacity:0;transition:.25s;background:var(--pan);padding:10px 16px;border-radius:14px;width:max-content;max-width:calc(var(--W)*.66);text-align:center;pointer-events:none;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}.land #toast{top:calc(12px + var(--st));max-width:calc(var(--W)*.36)}
+#toast{position:absolute;left:50%;top:calc(142px + var(--st));transform:translate(-50%,-8px);opacity:0;transition:.25s;background:var(--pan);padding:10px 16px;border-radius:14px;width:max-content;max-width:calc(var(--W)*.66);text-align:center;pointer-events:none;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}.land #toast{top:calc(12px + var(--st));max-width:calc(var(--W)*.29);font-size:15px}
 #ctl{position:absolute;inset:auto 0 calc(20px + var(--sb)) 0;height:0}
 #joy{position:absolute;left:calc(20px + var(--sx));bottom:0;width:132px;height:132px;border-radius:50%;background:#ffffff1c;border:1.5px solid #ffffff55;touch-action:none}.land #joy{left:calc(30px + var(--sx));bottom:6px;width:138px;height:138px}#knob{position:absolute;inset:34px;border-radius:50%;background:#ffffffc4;pointer-events:none}
+#dr{position:absolute;inset:auto 0 0 0;height:0}#dr>button{position:absolute;bottom:0;padding:0;display:grid;place-items:center;background:#1d1a1899;border:1.5px solid #ffffff4d;touch-action:none;border-radius:26px;font-weight:700}#dr>button.on{background:#ffffffd9;color:#1d1a18}#dr svg{width:38px;height:38px;fill:currentColor}
+#dL,#dR{width:92px;height:92px}#dL{left:calc(16px + var(--sx))}#dR{left:calc(120px + var(--sx))}#dG{right:calc(16px + var(--sr));width:88px;height:112px;background:#ff7a4de0!important;color:var(--acd);border-color:#ffffff80!important}#dG.on{background:#ffb394!important}#dB{right:calc(114px + var(--sr));width:80px;height:80px}#dA{left:50%;transform:translateX(-50%);min-height:46px;padding:0 20px!important;border-radius:23px!important;white-space:nowrap}#dA[aria-pressed=true]{background:#1557d6}
+.land #dL,.land #dR{width:104px;height:104px}.land #dL{left:calc(26px + var(--sx))}.land #dR{left:calc(142px + var(--sx))}.land #dG{right:calc(26px + var(--sr))}.land #dB{right:calc(126px + var(--sr))}.car #rt,.land.car #rt{bottom:128px}.car:not(.land) #dA{bottom:122px}
 #rt{position:absolute;right:calc(16px + var(--sr));bottom:0;display:grid;gap:10px;justify-items:end}.land #rt{right:calc(24px + var(--sr));bottom:4px}
 #opt{display:grid;gap:8px;justify-items:end}#opt button{background:var(--ac);color:var(--acd);font-weight:700;min-height:50px;border-radius:25px;box-shadow:0 3px 14px #0006;max-width:calc(var(--W)*.6)}.land #opt button{min-height:54px;border-radius:27px;padding:0 24px;max-width:calc(var(--W)*.34)}#opt button+button{background:var(--pan);color:#fff;font-weight:600;min-height:44px}
 #bRun{background:#ffffff2b;border-radius:23px;min-height:46px}.land #bRun{min-height:56px;border-radius:28px;padding:0 24px}#bRun[aria-pressed=true]{background:#fff;color:#1d1a18}
@@ -68,7 +71,7 @@ input{background:#ffffff1f;border-radius:12px;min-height:46px;padding:0 14px;-we
 <button id="bPhone" aria-label="Telefono" hidden><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.500 18.500h3"/></svg><span id="bdg" hidden></span></button>
 <div id="toast" role="status"></div>
 <div id="act" hidden><span id="al"></span><i><b id="ab"></b></i></div>
-<div id="ctl" hidden><div id="joy"><div id="knob"></div></div><div id="rt"><div id="opt"></div><button id="bRun" aria-pressed="false">Corri</button></div></div>
+<div id="ctl" hidden><div id="dr" hidden><button id="dL" aria-label="Gira a sinistra"><svg viewBox="0 0 24 24"><path d="M15.500 4 6 12l9.500 8z"/></svg></button><button id="dR" aria-label="Gira a destra"><svg viewBox="0 0 24 24"><path d="M8.500 4 18 12l-9.500 8z"/></svg></button><button id="dA" aria-pressed="false">Autopilota</button><button id="dB">Freno</button><button id="dG">Vai</button></div><div id="joy"><div id="knob"></div></div><div id="rt"><div id="opt"></div><button id="bRun" aria-pressed="false">Corri</button></div></div>
 <div id="menu" hidden></div>
 <div id="dlg" hidden><div class="h"><span id="dn"></span><button id="dx" class="ghost">Saluta e vai</button></div><p id="dt"></p><div id="dq"></div><form id="df"><input id="di" placeholder="Scrivi cosa dire" autocomplete="off" aria-label="Cosa vuoi dire"><button>Parla</button></form></div>
 <div id="phone" hidden><div id="screen"></div><button id="px" aria-label="Chiudi il telefono"></button></div>
@@ -79,6 +82,6 @@ input{background:#ffffff1f;border-radius:12px;min-height:46px;padding:0 14px;-we
 <div id="scl"></div><div id="mcard" hidden><b id="mct"></b><p id="mcd"></p><div><button id="mgo"></button><button id="mtx"></button></div></div></section>
 <div id="turn" hidden><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 3.500a9 9 0 0 1 8 0M16 3.500l.3-2.200M16 3.500l-2.100.6"/></svg><h2>Meglio in orizzontale</h2><p>Gira il telefono. Se lo schermo resta in verticale, tocca qui sotto e ci pensa il gioco.</p><button id="tOk">Gioca in orizzontale</button><button id="tNo" class="ghost">Resto in verticale</button></div>
 </div>
-<script src="/gioco/data.e4ff8edd.js"></script><script src="/gioco/people_data.acedcd3f.js"></script><script src="/gioco/sets_data.03c72922.js"></script>
-<script src="/gioco/app.cbef577f.js"></script><script src="/gioco/core.66dd4b4f.js"></script><script src="/gioco/shaders_city.6acf9e7e.js"></script><script src="/gioco/shaders_set.7c873d74.js"></script><script src="/gioco/monuments.e9804c54.js"></script><script src="/gioco/people.2f6ebdb7.js"></script><script src="/gioco/engine.ba19475c.js"></script><script src="/gioco/game.1c8093b4.js"></script><script src="/gioco/map.b64a4c3b.js"></script><script src="/gioco/ui.60e56a39.js"></script>
+<script src="/gioco/data.14781add.js"></script><script src="/gioco/people_data.6056a504.js"></script><script src="/gioco/sets_data.b36f15b0.js"></script>
+<script src="/gioco/app.cbef577f.js"></script><script src="/gioco/core.66dd4b4f.js"></script><script src="/gioco/shaders_city.5b99a9c6.js"></script><script src="/gioco/shaders_set.9b311d76.js"></script><script src="/gioco/monuments.e9804c54.js"></script><script src="/gioco/people.cd87b727.js"></script><script src="/gioco/engine.dae39fbe.js"></script><script src="/gioco/game.10f82234.js"></script><script src="/gioco/street.7af1af3c.js"></script><script src="/gioco/map.06b0e22d.js"></script><script src="/gioco/ui.1f652316.js"></script>
 </body></html>
