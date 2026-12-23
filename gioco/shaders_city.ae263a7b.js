@@ -6,13 +6,38 @@ const CITY=`#define uT 1.
 `;
 const FS_TRI=`#version 300 es
 out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,0.,1.);}`;
-const SH={
-ground:[FS_TRI,COMMON+CITY+SHADOW+`in vec2 q;out vec4 o;uniform vec3 uR,uU,uF;uniform sampler2D uW,uA,uB;uniform vec3 uIA,uIB;uniform vec4 uPalm;uniform vec2 uPV;
+const MAPF=`uniform sampler2D uW,uA,uB;uniform vec3 uIA,uIB;
 vec4 dec(vec4 s,float k){return vec4((s.r*255.-128.)/127.*k,(s.g*255.-128.)/127.*k*.5,min(s.b*2.,1.),smoothstep(.5,.62,s.b));}
 vec4 mapS(vec2 p,float px){vec4 r;vec2 u=vec2(p.x/uS+.5,.5-p.y/uS);r=dec(textureLod(uW,u,log2(max(px/27.3,1.))),400.);
  vec2 a=vec2((p.x-uIA.x)/uIA.z,1.-(p.y-uIA.y)/uIA.z),b=vec2((p.x-uIB.x)/uIB.z,1.-(p.y-uIB.y)/uIB.z);
  vec2 e=min(a,1.-a);float w=smoothstep(0.,.03,min(e.x,e.y));if(w>0.){float L=log2(max(px/5.4,1.));r=mix(r,dec(textureLod(uA,a,L),200.),w);}
  e=min(b,1.-b);w=smoothstep(0.,.03,min(e.x,e.y));if(w>0.){float L=log2(max(px/5.4,1.));r=mix(r,dec(textureLod(uB,b,L),200.),w);}return r;}
+`;
+const SEAF=`// mare: onde lunghe e corte, fondo visibile vicino a riva, schiuma
+vec3 seaC(vec2 p,vec3 w,vec3 rd,float px,vec4 s,float off,float sh,float seen,vec2 eg,float ef,out float F){
+ float day=max(uSun.z,0.);vec3 li=uAmb*1.1+uSunC*day*.75;vec3 wat=mix(vec3(.004,.05,.085),vec3(.03,.27,.29),max(sh*sh*.35+sh*.33,s.w*.5))*li;
+ float am=.062/(1.+px*.12);vec2 g=vec2(0.);float f=.028,k=1.;mat2 R=mat2(.80,.60,-.60,.80);vec2 q=p;int n=px<.09?8:px<.25?5:3;for(int i=0;i<n;i++){float fk=smoothstep(.9,.25,f*px);vec2 u=q*f+uTime*vec2(.22,.17)*(1.+float(i)*.6);float n0=ns(u);vec2 d=vec2(ns(u+vec2(.35,0.))-n0,ns(u+vec2(0.,.35))-n0);for(int j=0;j<i;j++)d=d*R;g+=d*k*fk;q=R*q;f*=2.35;if(i>3)k*=.86;}
+ g+=eg;vec3 nn=normalize(vec3(-g*am*2.6,1.));vec3 r=reflect(rd,nn);r.z=abs(r.z);F=.02+.98*pow(1.-max(dot(-rd,nn),0.),5.);
+ // fondo sabbioso che si vede nei primi metri
+ if(px<2.){float d=off*.16+.02;vec2 bp=p+rd.xy/max(-rd.z,.2)*min(d,2.)*.7+nn.xy*d*.6;vec3 bt=mix(vec3(.60,.47,.30),vec3(.72,.58,.39),ns(bp*.7))*(.9+.2*ns(bp*9.));float ca=1.-abs(ns(bp*1.7+uTime*.35)-ns(bp*2.1-uTime*.3))*2.4;bt*=.75+.9*pow(max(ca,0.),6.)*day*exp(-d*.6);bt*=exp(-d*vec3(1.7,.42,.36))*li;wat=mix(wat,bt,exp(-d*.95)*seen);}
+ // luce che attraversa la cresta
+ wat+=vec3(.0,.055,.05)*uSunC*day*max(g.x*.6+g.y*.4,0.)*smoothstep(.4,.02,px)*.5;
+ wat=mix(wat,sky(r),clamp(F,0.,.85));float gl=pow(max(dot(normalize(r+vec3(g*am*3.,0.)),uSun),0.),220.);wat+=uSunC*gl*2.2*uHalo;
+ float fo=smoothstep(.55,1.,sin(off*.22+uTime*.7+ns(p*.03)*5.))*exp(-off/14.)*(1.-s.w)*smoothstep(5.,.5,px);fo*=mix(1.,smoothstep(.30,.62,fbm(p*2.3+uTime*.1)),smoothstep(.6,.05,px));fo+=smoothstep(1.4+.8*sin(uTime*.6+ns(p*.12)*6.),.0,off)*.55*smoothstep(.35,.6,ns(p*3.1+uTime*.2))*smoothstep(1.,.05,px)*(1.-s.w);
+ fo=min(fo*.55+ef,1.);wat=mix(wat,vec3(.80,.84,.86)*(uAmb+uSunC*day*.6),fo*.8);
+ wat*=mix(1.,mix(.55,1.,shad(w,vec3(0,0,1))),.8);
+ wat+=uNight*vec3(.9,.42,.12)*(.05*s.w+.05*exp(-off/60.))*(.6+.8*ns(p*.05+uTime*.3));return wat;}
+`;
+const SH={
+sea:[COMMON+`layout(location=0)in vec3 p;uniform vec2 uC;out vec3 w;void main(){w=vec3(uC+p.xy*41.-uEye.xy,-uEye.z);gl_Position=uVP*vec4(w,1.);}`,
+COMMON+CITY+SHADOW+`in vec3 w;out vec4 o;uniform vec4 uFm[16];`+MAPF+SEAF+`
+void main(){float t=length(w),px=t*uPix/max(-w.z/t,.06);vec2 p=w.xy+uEye.xy;vec3 rd=w/t;vec4 s=mapS(p,px*.6);if(s.x>-.02)discard;float off=-s.x,sh=exp(-off/(s.w>.5?160.:70.))*smoothstep(195.,90.,off);
+ vec2 eg=vec2(0.);float ef=0.;for(int i=0;i<16;i++){vec4 m=uFm[i];if(m.w<=0.)continue;vec2 d=w.xy-m.xy;float r=length(d)+1e-4,a=m.z,R=.10+a*.55;float e=exp(-pow((r-R)/(.10+a*.10),2.))*exp(-a*1.5)*m.w;eg+=d/r*sin((r-R)*26.)*e*7.;float fr=.16+.30*a;ef+=smoothstep(fr,fr*.35,r)*smoothstep(.30+a*.17,.62+a*.1,ns(p*17.+float(i)*3.7)*.6+ns(p*41.)*.4)*exp(-a*1.7)*m.w;}
+ float F;vec3 c=seaC(p,w,rd,px,s,off,sh,1.,eg,min(ef,1.),F);o=vec4(fin(c,w),clamp(mix(.34,1.,F*1.5)+min(ef,1.)*.7,0.,1.)*smoothstep(0.,.5,off));}`],
+drop:[COMMON+`layout(location=0)in vec4 p;layout(location=1)in float a;out float A;out vec3 w;void main(){w=p.xyz-uEye;A=a;gl_Position=uVP*vec4(w,1.);gl_PointSize=clamp(p.w*2./(length(w)*uPix),1.5,40.);}`,
+COMMON+`in float A;in vec3 w;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);if(r>1.)discard;vec3 col=vec3(.62,.72,.78)*(uAmb*1.2+uSunC*.32)+uSunC*pow(max(1.-length(c-vec2(-.3,-.4)),0.),4.)*.9;o=vec4(fin(col,w),A*(1.-r*r)*.72);}`],
+ground:[FS_TRI,COMMON+CITY+SHADOW+`in vec2 q;out vec4 o;uniform vec3 uR,uU,uF;uniform vec4 uPalm;uniform vec2 uPV;
+`+MAPF+SEAF+`
 void main(){vec3 rd=normalize(uF+uR*q.x+uU*q.y);
  if(rd.z>-.0006){vec3 c;if(uSolid>.5)c=uHor;else{c=sky(rd);float s=dot(rd,uSun);c+=uSunC*smoothstep(.99985,.99993,s)*6.*uHalo;
    vec2 cp=rd.xy/(rd.z+.12);vec2 z1=cp*1.15+uTime*.003+3.;float d0=fbm(z1+fbm(z1*2.1)*.55);float cl=smoothstep(.50,.80,d0)*smoothstep(.02,.22,rd.z);float d1=fbm(z1+uSun.xy*.10+fbm(z1*2.1)*.55);float lit=clamp(.62+(d0-d1)*3.2,.15,1.25);vec3 cc=mix(uAmb*1.05+uHor*.25,uSunC*(.36+.45*pow(max(s,0.),6.))+uAmb*.9,lit);c=mix(c,cc,cl*.72);float ci=smoothstep(.45,.9,fbm(vec2(cp.x*.5+cp.y*.2,cp.y*3.2)+9.))*smoothstep(.05,.35,rd.z);c=mix(c,uSunC*.30+uAmb*1.1,ci*.20);
@@ -29,13 +54,7 @@ void main(){vec3 rd=normalize(uF+uR*q.x+uU*q.y);
  float a=clamp(px*.75,.7,150.);float L=smoothstep(-a,a,sd)*seen;if(uSolid>.5&&out_)L=0.;
  vec3 wat;float off=max(-sd,0.);float sh=exp(-off/ (s.w>.5?160.:70.))*smoothstep(195.,90.,off);if(seen<.5)sh=0.;
  if(uSolid>.5){wat=mix(vec3(.004,.135,.215),vec3(.012,.34,.36),max(sh*.8,s.w*.85*seen));wat=mix(wat,vec3(.55,.62,.40),exp(-off/9.)*.55*(1.-s.w)*seen);}
- else{wat=mix(vec3(.004,.05,.085),vec3(.03,.27,.29),max(sh*sh*.35+sh*.33,s.w*.5));wat*=(uAmb*1.1+uSunC*max(uSun.z,0.)*.75);
-  float am=.05/(1.+px*.12);vec2 g=vec2(0.);float f=.028;for(int i=0;i<(px<.25?5:3);i++){vec2 u=p*f+uTime*vec2(.22,.17)*(1.+float(i)*.6);float n0=ns(u);g+=vec2(ns(u+vec2(.35,0.))-n0,ns(u+vec2(0.,.35))-n0);f*=2.7;}
-  vec3 n=normalize(vec3(-g*am*2.6,1.));vec3 r=reflect(rd,n);r.z=abs(r.z);float F=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);
-  wat=mix(wat,sky(r),clamp(F,0.,.85));float gl=pow(max(dot(normalize(r+vec3(g*am*3.,0.)),uSun),0.),220.);wat+=uSunC*gl*2.2*uHalo;
-  float fo=smoothstep(.55,1.,sin(off*.22+uTime*.7+ns(p*.03)*5.))*exp(-off/14.)*(1.-s.w)*smoothstep(5.,.5,px);wat+=fo*.35*(uAmb+uSunC*.5);
-  wat*=mix(1.,mix(.55,1.,shad(w,vec3(0,0,1))),.8);
-  wat+=uNight*vec3(.9,.42,.12)*(.05*s.w+.05*exp(-off/60.))*(.6+.8*ns(p*.05+uTime*.3));}
+ else{float F;wat=seaC(p,w,rd,px,s,off,sh,seen,vec2(0.),0.,F);}
  vec3 c=wat;
  if(L>0.){float n=fbm(p*.0016),n2=ns(p*.05);vec3 sand=mix(vec3(.62,.47,.29),vec3(.72,.57,.38),n);vec3 urb=mix(vec3(.47,.38,.32),vec3(.54,.45,.38),n);
   vec3 gd=mix(sand,urb,s.z*.8);if(!out_)gd=mix(gd,vec3(.82,.72,.53),smoothstep(60.,15.,sd)*(1.-s.w)*(1.-s.z*.8));gd*=.94+.1*n2*smoothstep(12.,2.,px);if(px<.12){float k=smoothstep(.12,.01,px);float a1=ns(p*2.3),a2=ns(p*11.),a3=ns(p*55.);gd*=1.+k*((a1-.5)*.16+(a2-.5)*.16+(a3-.5)*.22*smoothstep(.02,.003,px));gd*=1.-k*.10*smoothstep(.55,.9,sin(p.x*5.+p.y*3.+a1*7.))*(1.-s.z);}
@@ -52,7 +71,12 @@ COMMON+CITY+SHADOW+`in vec2 q;in vec4 k;in vec3 w;in float al;uniform float uWal
  float m=0.;if(W>6.&&px<2.5){float ln=abs(fract((x-1.8)/3.7)-.5);float da=step(.5,fract(q.y/12.));m=smoothstep(.46,.49,ln)*da*step(x,W-3.)*.55;m=max(m,smoothstep(.35,.15,abs(x-(W-1.6)))*.8);
   if(k.x>.5&&k.x<1.5)m=mix(m,.0,step(x,1.8));m*=smoothstep(2.5,.6,px);}
  if(k.x>1.5&&px<6.){m=max(m,step(x,1.2)*step(.45,fract(q.y/60.))*.9);}
- c=mix(c,vec3(.75),m);if(k.x>.5&&k.x<1.5&&x<1.8)c=vec3(.30,.27,.22);if(px<.1){float f=smoothstep(.1,.01,px);c*=1.+f*((ns(p*45.)-.5)*.5+(ns(p*3.)-.5)*.25);if(W<14.){c=mix(c,vec3(.36,.33,.29)*(1.+.2*(ns(p*30.)-.5)),smoothstep(W-.9,W-.82,x)*f);c=mix(c,vec3(.6),smoothstep(.09,.05,x)*step(.5,fract(q.y/6.))*f*.8);}}
+ c=mix(c,vec3(.75),m);if(k.x>.5&&k.x<1.5&&x<1.8)c=vec3(.30,.27,.22);if(px<.1&&k.x<1.5){float f=smoothstep(.1,.01,px);c*=1.+f*((ns(p*45.)-.5)*.42+(ns(p*140.)-.5)*.30*smoothstep(.012,.002,px)+(ns(p*3.)-.5)*.25);
+   float lw=W<7.?W*.5:3.7,lx=abs(fract((x+(W<7.?0.:.1))/lw)-.5)*lw;c*=1.-f*.13*smoothstep(.34,.10,abs(lx-.78))*(.6+.6*ns(vec2(q.y*.25,x)));c*=1.-f*.10*smoothstep(.35,.0,lx)*ns(vec2(q.y*.6,3.));
+   vec2 pg=vec2(floor(q.y/23.),floor((q.x+W)/lw));float ph=h2(pg+floor(k.w)*.37);vec2 pf=vec2(fract(q.y/23.)*23.-6.-9.*h1(ph*77.),fract((q.x+W)/lw)*lw-lw*.5);if(ph<.30){vec2 h=vec2(1.2+2.6*fract(ph*91.),.55+.6*fract(ph*37.));vec2 e=abs(pf)-h;float b=max(e.x,e.y);float ins=smoothstep(.02,-.02,b);c=mix(c,c*(ph<.15?.72:1.22),ins*f);c*=1.-f*.45*smoothstep(.05,.0,abs(b))*smoothstep(.03,.004,px);}
+   else if(ph>.86){float rr=length(pf);float ring=smoothstep(.33,.31,rr);vec3 mc=vec3(.085,.080,.075)*(1.+.8*step(.5,fract(pf.x*9.))*step(.5,fract(pf.y*9.)));c=mix(c,mc,ring*f);c*=1.-f*.6*smoothstep(.035,.0,abs(rr-.33));}
+   float cr=abs(ns(p*.55+ns(p*1.7)*.8)-.5);float cw=smoothstep(.45,.62,ns(p*.11+9.));c*=1.-f*.55*cw*smoothstep(.012,.0,cr)*smoothstep(.035,.004,px);c*=1.-f*.28*smoothstep(.55,.0,W-x)*step(x,W);}
+  if(px<.1){float f=smoothstep(.1,.01,px);if(W<14.){c=mix(c,vec3(.36,.33,.29)*(1.+.2*(ns(p*30.)-.5)),smoothstep(W-.9,W-.82,x)*f);c=mix(c,vec3(.6),smoothstep(.09,.05,x)*step(.5,fract(q.y/6.))*f*.8);}}
  if(uSolid>.5)c=c*.9+.012;else{c*=uAmb+uSunC*max(uSun.z,0.)*shad(w,vec3(0,0,1));
   float lamp=W>7.?.62:.24;float pool=mix(.35+.9*pow(.5+.5*cos(q.y*.157),3.),.7,smoothstep(3.,14.,px));c+=uNight*mix(vec3(1.,.66,.36)*lamp*.17,vec3(1.,.50,.16)*lamp,smoothstep(.02,2.5,px))*pool;}
  float hot=1.-smoothstep(k.z+.012,k.z+.03,uT);c=mix(c,ORG,hot*.85);aa*=smoothstep(W,W-max(px,.3),x)*.0+1.;o=vec4(fin(c,w),aa*(W<7.?.85:1.));}`],
@@ -70,6 +94,7 @@ COMMON+CITY+SHADOW+`in vec3 w,N;in vec4 L;flat in vec4 I;flat in vec3 J;uniform 
   float rn=h2(id+floor(e*255.)*3.+J.z);vec3 wall,glz;
   if(G){glz=t==2?mix(vec3(.10,.24,.33),vec3(.20,.36,.43),e2):t==3?mix(vec3(.035,.09,.14),vec3(.07,.16,.22),e2):mix(vec3(.30,.19,.09),vec3(.22,.20,.17),e2);wall=mix(glz*1.7,vec3(.5,.55,.57),.35);}
   else{glz=vec3(.05,.08,.10);wall=t==4?mix(vec3(.66,.64,.60),vec3(.78,.74,.67),e2):t==1?mix(vec3(.58,.47,.36),vec3(.74,.66,.56),e2):t==0?mix(vec3(.66,.56,.44),vec3(.80,.74,.65),e2):t==5?mix(vec3(.6,.58,.54),vec3(.45,.5,.54),e2):t==8?vec3(.42,.43,.44):mix(vec3(.55,.47,.39),vec3(.68,.62,.55),e2);}
+  if(t!=5&&t!=8&&!G&&px<.3){float k=smoothstep(.3,.04,px);float st=ns(vec2(u*2.3+e*40.,z*.13))*ns(vec2(u*7.,z*.30+5.));wall*=1.-k*.26*smoothstep(.22,.55,st);wall*=1.-k*.22*smoothstep(1.1,.0,z)*(.5+.6*ns(vec2(u*1.6,z*2.)));wall*=1.+k*.07*(ns(vec2(u*.45,z*.45))-.5);}
   float win=t==8?0.:t==5?step(.82,f.x)*step(z,5.):G?step(.1,f.x)*step(.2,f.y):t==4?step(.42,f.y)*step(.06,f.x):step(.24,f.x)*step(f.x,.78)*step(.28,f.y)*step(f.y,.8);
   if(px<.09&&(t==0||t==1||t==6)){float k=smoothstep(.09,.02,px);vec2 q=vec2(f.x-.51,f.y-.54)/vec2(.27,.26);float e=max(abs(q.x),abs(q.y));float fr=step(.88,e)*step(e,1.08);float mu=step(abs(q.x),.045)*step(e,1.);wall*=1.+k*(ns(vec2(u,z)*9.)-.5)*.10;wall*=1.-k*.5*step(1.,e)*step(e,1.35)*step(q.y,-1.)*.6;glz=mix(glz,mix(vec3(.10,.14,.17),vec3(.20,.17,.13),h2(id+2.))*(.7+.5*q.y),k*.7);if(max(fr,mu)>.5){glz=vec3(.09);}}
   float solidW=0.,stone=0.,rail=0.;if(t==0||t==1||t==6){float bay=h2(vec2(id.x*3.7+floor(e*91.),J.z));float kf=smoothstep(.30,.04,px);

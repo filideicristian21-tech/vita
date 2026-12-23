@@ -30,6 +30,7 @@ float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 vec3 sky(vec3 d){float h=max(d.z,0.);vec3 c=mix(uHor,uZen,pow(h,.42));float s=max(dot(d,uSun),0.);return c+uSunC*uHalo*(.10*pow(s,5.)+.22*pow(s,40.))*exp(-h*1.5);}
 vec3 env(vec3 r){return mix(vec3(.42,.34,.25)*(uAmb+uSunC*max(uSun.z,0.)*.6),sky(vec3(r.xy,abs(r.z))),smoothstep(-.12,.04,r.z));}
 vec3 tone(vec3 c){c*=uExp;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(.4545));}
+vec3 uw(vec3 c,vec3 w,float wl){float d=wl-w.z;if(d<=0.)return c*(.76+.24*smoothstep(0.,.03,-d));vec2 p=w.xy+uEye.xy;float k=1.-abs(ns(p*5.+uTime*vec2(.7,.5))-ns(p*6.3-uTime*vec2(.5,.8)))*2.2;c*=1.+.55*pow(max(k,0.),5.)*max(uSun.z,0.)*exp(-d*1.2);vec3 dp=vec3(.012,.115,.135)*(uAmb*1.1+uSunC*max(uSun.z,0.)*.75);return mix(dp,c*vec3(.50,.86,.92),exp(-d*1.9));}
 vec3 fin(vec3 c,vec3 w){float d=length(w);if(d>40.){vec3 r=w/d;float f=1.-exp(-pow(d*uFog,1.25));vec3 fc=mix(uFogC,sky(normalize(vec3(r.xy,max(r.z,0.)+.02))),.65);c=mix(c,fc,f);}return tone(c);}
 `;
 const SHADOW=`uniform sampler2DShadow uShadow,uShN;
