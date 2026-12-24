@@ -22,9 +22,7 @@ const Fac=(()=>{const F={n:0,cells:[],R:430,ok:false},S1=b=>(b*73+41)&255,S2=b=>
     const pt=((by*37)&255)<222,m=Math.min(w,d),ri=pt?Math.min(m*.40,3.4):0;if(!pt){ring(.07,h-.12,.18,1);ring(.02,h,.55,9)}
     if(D<220){if(pt){const lx=w>=d;if(s1&1)base(lx?w*.45*(s2&1?1:-1):m*.35,lx?m*.35:d*.45*(s2&1?1:-1),h,.75,.75,ri+.75,0,220);for(let i=0;i<2;i++){const u=(r(i+4)-.5)*m*.9,v=(r(i+7)-.5)*.5*m;base(u,v,h+ri*(1-Math.abs(lx?v:u)/m)-.1,.12,.12,.45,3,120)}}
      else base(w*.35*(s1&1?1:-1),d*.3,h+.1,1.3,1.1,.9,4,220);
-     const k=(s1>>2)&3,Wf=k<2?2*d:2*w,l=Math.min(3.6,Wf*.42);if(s2<170){face(k,Wf*.12,l,0,1.7,2.55,.16,1,190);for(const e of[-1,1])face(k,Wf*.12+e*(l/2-.12),.14,1.5,1.64,0,2.55,1,130)}
-     const k2=(k+1)&3;face(k2,(r(9)-.5)*2,.9,.05,.42,.1,.75,4,120);
-     if(s2>190){const q=(k+2)&3,Wg=q<2?2*d:2*w,l2=Math.min(5,Wg*.6);face(q,0,l2,0,2.8,2.5,.13,6,170);for(const e of[-1,1])face(q,e*(l2/2-.15),.14,2.55,2.7,0,2.5,1,120)}}
+     const k=(s1>>2)&3;const k2=(k+1)&3;face(k2,(r(9)-.5)*2,.9,.05,.42,.1,.75,4,120);}
     continue}
    if(t===5){ring(.18,h-.35,.42,3);if(D<260){for(let i=0;i<4;i++)base((i-1.5)*w*.45,0,h,1.6,Math.min(3,d*.5),1.1,4,240);for(let k=0;k<4;k++){const[nb,f]=bays(k);for(let i=0;i<nb;i++)face(k,(i+.91-nb/2)*f,2.6,0,1.5,5.05,.14,3,200)}}continue}
    const tall=h>60,G_=t===2||t===3||t===7,ph=(G_?h>9:t===1?h>26:h>17);
