@@ -1,4 +1,4 @@
-# Vita a Dubai, pronto per Vercel
+# Vita a Los Angeles, pronto per Vercel
 
 È un sito statico con una sola funzione, `api/chat.js`. Non c'è nulla da compilare.
 

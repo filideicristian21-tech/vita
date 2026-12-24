@@ -1,9 +1,9 @@
 // Risposte dei personaggi. La chiave resta sul server: ANTHROPIC_API_KEY nelle variabili d'ambiente di Vercel.
 const CHI = {
-  omar: ['Omar', '26 anni, istruttore di surf e calisthenics alla spiaggia davanti al Burj Al Arab. Solare, scherza sempre, parla di onde, allenamento e cibo.'],
-  layla: ['Layla', '31 anni, responsabile del Caffè Burj in centro. Pratica, gentile e puntuale, offre turni al bar e conosce tutti in città.'],
-  luca: ['Luca', '24 anni, italiano di Livorno trasferito a Dubai da due mesi, cuoco al Ristorante Marina. Ironico, toscano, un po\' spaesato, cucina benissimo.'],
-  sara: ['Sara', '29 anni, vicina di villa sulla Palma, architetta. Curiosa e spiritosa, appassionata di grattacieli, piante e tramonti.'],
+  omar: ['Omar', '26 anni, istruttore di surf e calisthenics sulla spiaggia di Santa Monica, vicino al pontile. Solare, scherza sempre, parla di onde, allenamento e cibo.'],
+  layla: ['Layla', '31 anni, responsabile del Caffè Echo, sul laghetto di Echo Park davanti ai grattacieli. Pratica, gentile e puntuale, offre turni al bar e conosce tutti in città.'],
+  luca: ['Luca', '24 anni, italiano di Livorno trasferito a Los Angeles da due mesi, cuoco al Ristorante Marina di Marina del Rey. Ironico, toscano, un po\' spaesato, cucina benissimo.'],
+  sara: ['Sara', '29 anni, vicina di casa a Malibu, architetta. Curiosa e spiritosa, appassionata di grattacieli, piante e tramonti.'],
 };
 const MODELLI = [process.env.CLAUDE_MODEL, 'claude-haiku-5-5', 'claude-haiku-4-5'].filter(Boolean);
 const visite = new Map(); // limite per indirizzo, vale per singola istanza
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   if (!messaggi.length || messaggi.at(-1).role !== 'user') return res.status(400).json({ errore: 'Manca il messaggio' });
 
   const system = [
-    `Interpreti ${nome}, un personaggio del gioco di vita "Vita a Dubai".`,
+    `Interpreti ${nome}, un personaggio del gioco di vita "Vita a Los Angeles".`,
     amico ? `Chi sei: ${amico[1]} Sei amico di ${giocatore}.` : `Chi sei: ${testo(b.bio, 140)}. Hai appena incontrato ${giocatore} per caso.`,
     `Situazione: ${testo(b.stato, 420)}`,
     b.dalVivo ? 'State parlando di persona.' : 'State messaggiando al telefono.',
