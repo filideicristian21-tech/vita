@@ -20,7 +20,7 @@ void main(){float L=mt==3?1.:float(mt);vec4 t=texture(uCT,vec3(uv,L));if(mt==2){
  vec3 wr=vec3(.26,.14,.10)*sk;vec3 bb=clamp((nl+wr)/(1.+wr),0.,1.);vec3 sS=mix(vec3(s),vec3(smoothstep(0.,.6,s),s,s),.8*sk);vec3 dif=uSunC*bb*mix(vec3(1.),bb,sk)*sS;vec3 aoc=mix(vec3(ao),pow(vec3(ao),vec3(.72,1.,1.08)),sk);
  vec3 col=c*(dif+amb*aoc+lampL*ln*aoc);float nv=max(dot(n,v),0.);col+=sun*ggx(n,v,uSun,r,f0)*(mt==3?2.2:1.);if(sk>0.)col+=sk*sun*ggx(n,v,uSun,.66,.028)*.4;
  if(hw>.2){vec3 Tt=normalize(vec3(0,0,-1)+n*n.z+vec3(.25,.15,0.)*(n3(P*60.)-.5));vec3 H=normalize(uSun+v);float th=dot(Tt,H);col+=sun*(c*1.6+.02)*pow(sqrt(max(1.-th*th,0.)),26.)*.30*hw*smoothstep(-.2,.4,nl);}
- vec3 rf=reflect(-v,n);float F=f0+(1.-f0)*pow(1.-nv,5.)*(1.-r*.8);col+=envL(rf,1.+r*6.)*F*uIn.x*ao*(1.-r*.55)*mix(.8,.10,hw)+lampL*F*.7*ao;col+=lampL*ggx(n,v,normalize(vec3(.35,.2,.9)),r,f0)*.9*(1.-.85*hw);
+ vec3 rf=reflect(-v,n);float F=f0+(1.-f0)*pow(1.-nv,5.)*(1.-r*.8);col+=envL(rf,1.+r*6.)*F*uIn.x*ao*(1.-r*.55)*mix(.8,.10,hw)+lampL*F*.7*ao*(1.-.92*hw);col+=lampL*ggx(n,v,normalize(vec3(.35,.2,.9)),r,f0)*.9*(1.-.85*hw);
  col+=c*sheen*pow(1.-nv,3.)*(amb+lampL*.5+sun*.3);
  o=vec4(fin(uw(col,w,uIn.z),w),mt==2?clamp(t.a,0.,1.):1.);}`.replace('textureQueryLodX','.5*log2(max(dot(dFdx(uv),dFdx(uv)),dot(dFdy(uv),dFdy(uv)))*1048576.)'),
 df:`#version 300 es

@@ -39,14 +39,14 @@ S.pose=(p,dt)=>{const R=rest(p.av||p.sx),b=E.rest[p.av||p.sx],o={},t=G.time+(p.s
  for(let i=0;i<25;i++){const a=W[i],c=C[i];o[i]=u>=.999?c:u<=.001?a:S.mix(a||M4.id(),c||M4.id(),u)}
  return{q:o,z:u>=.999?C.z:u<=.001?W.z:lerp(W.z,C.z,u)}};
 // ---- schizzi, schiuma e onde lasciate dal corpo
-const N=260,D=Array.from({length:N},()=>({l:0})),buf=new Float32Array(N*5);let di=0;S.foam=[];
+const N=900,D=Array.from({length:N},()=>({l:0})),buf=new Float32Array(N*5);let di=0;S.foam=[];
 S.drop=(x,y,z,vx,vy,vz,s,l)=>{const d=D[di=(di+1)%N];Object.assign(d,{x,y,z,vx,vy,vz,s,l,L:l})};
 S.splash=(x,y,wl,n,pw,a)=>{for(let i=0;i<n;i++){const q=Math.random()*T,r=Math.random();S.drop(x+Math.cos(q)*.07,y+Math.sin(q)*.07,wl+.01,Math.cos(q)*pw*.55*r+(a?a[0]:0),Math.sin(q)*pw*.55*r+(a?a[1]:0),pw*(.45+.75*Math.random()),.006+.016*Math.random()*Math.random(),.35+.35*Math.random())}};
-S.ring=(x,y,k)=>{S.foam.unshift([x,y,0,k]);if(S.foam.length>16)S.foam.pop()};
+S.ring=(x,y,k,f)=>{S.foam.unshift([x,y,0,k,f||0]);if(S.foam.length>16)S.foam.pop()};
 S.tick=(p,dt)=>{// p nuota: eventi legati alla fase
  const far=p.d>30,bw=(i,l)=>boneW(p,i,l);if(!p.S||!p.G)return;const u=p.swM||0;p.fx=(p.fx||0)-dt;
  if(u>.5){const h=Math.floor((p.sph||0)*2);if(h!==p.sh){p.sh=h;const i=h%2===0?8:12,w=bw(i);S.ring(w[0],w[1],1);if(!far){S.splash(w[0],w[1],p.wl,p===me?13:6,.95,[-Math.sin(p.a)*.5,Math.cos(p.a)*.5]);if(p===me)Snd.stroke()}}
   if(p.fx<0){p.fx=.075;for(const i of[16,20]){const w=bw(i);if(w[2]>p.wl-.13){if(Math.random()<.6)S.ring(w[0],w[1],.55);if(!far)S.splash(w[0],w[1],p.wl,3,.75)}}for(const i of[6,7,10,11]){const w=bw(i);if(w[2]>p.wl+.05&&!far&&Math.random()<.55)S.drop(w[0],w[1],w[2]-.03,p.v*-Math.sin(p.a)*.6,p.v*Math.cos(p.a)*.6,0,.007+.006*Math.random(),.6)}const w=bw(3);S.ring(w[0],w[1],.35)}}
  else if(p.fx<0){p.fx=.5;const w=bw(Math.random()<.5?8:12);S.ring(w[0],w[1],.4)}};
-S.step=(dt,wl)=>{let n=0;for(const d of D){if(d.l<=0)continue;d.l-=dt;d.vz-=9.8*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;if(d.z<wl&&d.vz<0){d.l=0;continue}const o=n++*5;buf[o]=d.x;buf[o+1]=d.y;buf[o+2]=d.z;buf[o+3]=d.s;buf[o+4]=clamp(d.l/d.L*2,0,1)}S.n=n;S.buf=buf;for(const f of S.foam)f[2]+=dt;while(S.foam.length&&S.foam[S.foam.length-1][2]>2.6)S.foam.pop()};
+S.step=(dt,wl)=>{let n=0;for(const d of D){if(d.l<=0)continue;d.l-=dt;d.vz-=9.8*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;if(d.z<wl&&d.vz<0){d.l=0;continue}const o=n++*5;buf[o]=d.x;buf[o+1]=d.y;buf[o+2]=d.z;buf[o+3]=d.s;buf[o+4]=clamp(d.l/d.L*2,0,1)}S.n=n;S.buf=buf;if(S.bulge)S.bulge.t+=dt;for(const f of S.foam)f[2]+=dt;S.foam=S.foam.filter(f=>f[2]<(f[4]?4.5:2.6))};
 return S})();

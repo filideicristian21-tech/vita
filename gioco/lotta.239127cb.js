@@ -1,0 +1,54 @@
+// Corpo a corpo: guardia, pugni, calci, parata, presa con lancio. Chi hai davanti reagisce, para, risponde o scappa
+const Lotta=AZ.M.lotta=(()=>{const L={btn:[['pugno','pugno','Pugno',84,16,14],['calcio','calcio','Calcio',66,110,10],['presa','presa','Presa',62,92,84],['para','para','Para',62,18,108,1],['esci','esci','Basta',46,178,20]]},R=Math.random;
+ const HIT={jab:[.76,9,'t'],cross:[.80,13,'t'],cr2:[.78,12,'t'],hook:[.76,15,'l'],up:[.70,18,'u'],bod:[.72,12,'b'],bo2:[.72,11,'b'],cmb:[.84,14,'t'],kick:[1.02,18,'b'],side:[1.12,22,'b'],spin:[1.05,26,'l']};
+ const PS=[['jab'],['cross'],['hook',1],['up'],['jab'],['bod'],['cr2'],['hook']],KS=[['kick'],['side'],['kick',1],['spin']];
+ let tgt=null,q=null,ci=0,ck=0,lt=0,par=0,gr=null;L.tgt=()=>tgt;
+ const dirTo=(a,b)=>Math.atan2(-(b.x-a.x),b.y-a.y),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const valid=p=>p&&!p.hide&&!p.swimmer&&!p.rider&&p.S&&p.S.length&&!p.inn&&Math.abs(p.z-G.z)<1.2&&!(p.ko);
+ const pick=()=>{let b=null,bd=5.5;for(const p of NPC){if(!valid(p)||p.rag)continue;const d=dist(G,p)*(p===tgt?.6:1)*(p.az&&p.az.m==='lotta'?.7:1)+Math.abs(wrap(dirTo(G,p)-(G.cam.yaw-Math.PI/2)))*.9;if(d<bd){bd=d;b=p}}return b};
+ const busy=()=>me.mc&&me.pose==='clip'&&!(me.mc.t>me.mc.ht+.16);
+ /* avversario che entra nella lotta */
+ const FRASI=['«Ah sì? Vediamo!»','«Hai scelto la persona sbagliata!»','«Dai, fatti sotto!»'],SPAR=['«Ok, alleniamoci!»','«Piano eh, è solo sparring!»'],VIA=['«Ehi, lasciami stare!»','«Ma sei fuori?!»','«Aiuto!»'];
+ L.engage=(p,f)=>{if(p.az&&p.az.m==='lotta')return p.az;const brave=f||p.friend||p.sx==='m'&&(p.seed*3.7%1)<.62||(p.seed*5.1%1)<.25;p.angry=0;p.fr=0;p.az={m:brave?'lotta':'fuga',hp:100,t:0,cd:.9+R(),st:'gira',side:R()<.5?1:-1,home:[p.x,p.y]};p.seated=0;if(p.d<14)UI.toast(p.n+': '+(p.friend?SPAR:brave?FRASI:VIA)[R()*2|0]);for(const o of NPC)if(o!==p&&valid(o)&&!o.az&&!o.rag&&!o.friend&&!o.seated&&dist(o,p)<11&&o.wk!==undefined&&R()<.8)o.az={m:'guarda',t:0,film:R()<.6,w:.6+R()*.6};return p.az};
+ L.fuga=(p,x,y)=>{p.az={m:'fuga',t:0,hp:100,fx:x,fy:y}};
+ const chest=p=>boneW(p,2,[0,.10,.05]),head=p=>boneW(p,4,[0,.06,.07]);
+ /* il colpo arriva */
+ L.land=(a,p,n)=>{const h=HIT[n],d=dist(a,p),rch=h[0]+.30,ang=Math.abs(wrap(dirTo(a,p)-a.a));if(d>rch||ang>1.0||p.rag)return Snd.whoosh();const w=dirTo(a,p),fx=-Math.sin(w),fy=Math.cos(w),isMe=p===me,blk=isMe?me.par>.5:p.az&&p.az.blk>0,pw=h[1]*(.85+.3*R())*(a===me?1:.55);const pt=h[2]==='b'?chest(p):head(p);
+  const sm=[pt[0]-fx*.12,pt[1]-fy*.12,pt[2]];FX.add({k:7,x:sm[0],y:sm[1],z:sm[2],s:.05,gr:.9,l:.16,c:[1,1,1],a:.30});FX.dust([pt[0],pt[1],pt[2]],2,[.60,.57,.52]);
+  if(blk){Snd.thud(.3);AZ.stop(.03);if(isMe){Mosse.colpo(me,[.4,0,.2],3);G.shake=.25;AZ.hp=Math.max(1,AZ.hp-pw*.12)}else Mosse.colpo(p,[.5,0,.3],4);return}
+  Snd.punch(clamp(pw/18,.5,1.3));AZ.stop(a===me?.055:.04);G.shake=Math.max(G.shake||0,.18+pw*.014);const s=n==='hook'||n==='spin'||n==='cr2'?-1:1,K=2.6+pw*.32;const ax=h[2]==='u'?[1.2,0,.2]:h[2]==='b'?[-1.1,.1,.3]:h[2]==='l'?[.35,.5*s,1.25*s]:[1.0,.1,.55*s];
+  if(isMe){AZ.hurt(pw,fx,fy);const[X,Y]=push(G.x+fx*.16,G.y+fy*.16,.25,G.z);G.x=X;G.y=Y;return}
+  Mosse.colpo(p,ax,K);const z=p.az||L.engage(p);if(z.m!=='lotta'){z.t=0}z.hp-=pw;z.stun=.32+pw*.012;z.kx=fx*(1.0+pw*.07);z.ky=fy*(1.0+pw*.07);z.k=.22;if(z.hp<=0||(z.m!=='lotta'&&pw>14&&z.hp<60)){L.ko(p,fx,fy,2.4+pw*.10,h[2]==='u'?2.6:n==='spin'||n==='side'?1.6:.9)}};
+ L.ko=(p,fx,fy,v,up)=>{Rag.shove(p,[fx,fy],v,up);p.ko=4.2+R()*2;p.az=null;p.hr=null;AZ.slow(.85,.32);Snd.thud(.9);FX.dust([p.x,p.y,p.gz],7);if(p.nem)p.out=1;else if(p===tgt){setTimeout(()=>UI.toast(p.friend?p.n+': «Ok ok, hai vinto tu!»':'Atterrato!'),700);add({umore:3,energia:-2})}};
+ const go=(n,mir)=>{const p=tgt,h=HIT[n];let sp=n==='spin'?1.25:n==='kick'||n==='side'?1.15:1.08;const c=Mosse.play(me,n,{sp,mir,end(){if(me.mc===c){me.mc=null;me.pose='lot'}},hit(){if(n==='cmb'&&p)L.land(me,p,n);else if(p)L.land(me,p,n);else Snd.whoosh();if(p&&p.az===undefined&&!p.rag)L.engage(p)}});c.ht=n==='spin'?.86:c.ht;if(p){c.a=me.a=G.a=dirTo(G,p);const d=dist(G,p),need=clamp(d-h[0],-.25,1.35),T=Math.max(.12,(c.ht-.03)/sp),adv=n==='side'?.55:.12;c.ln=[-Math.sin(G.a)*(need-adv)/T,Math.cos(G.a)*(need-adv)/T,T];if(p.az&&p.az.m==='lotta'&&!p.az.stun&&R()<.24&&p.az.cd<1.6)p.az.blk=.6}else c.a=G.a;Snd.whoosh();lt=G.time;add({energia:-.25})};
+ L.press=(id,v)=>{if(id==='para'){par=v;return}if(!v||gr||G.act)return;if(id==='presa'){if(busy())return;tgt=pick();if(!tgt||dist(G,tgt)>1.9)return UI.toast('Avvicinati a qualcuno per la presa');grab(tgt);return}if(busy()){q=id;return}atk(id)};
+ const atk=id=>{q=null;tgt=pick();if(tgt&&dist(G,tgt)>2.6)tgt=null;if(G.time-lt>1.4)ci=ck=0;const c=id==='pugno'?PS[ci++%PS.length]:KS[ck++%KS.length];go(c[0],c[1])};
+ /* presa: afferra, solleva sopra la testa e lancia */
+ const grab=p=>{if(p.friend||R()<.92){gr={p,t:0,k:0,a:dirTo(G,p)};if(!p.az)L.engage(p,p.friend);p.az&&(p.az.held=1);Snd.thud(.25)}};
+ const armTo=(q,a,z,y,w=.19)=>{for(const s of[1,-1]){const A=Swim.reach(me.av||me.sx,s,[s*w,y,z],[s*.8,-.1,-.4],[-s*.5,.5,.4],.8,.1),i=s>0?5:9;for(let k=0;k<4;k++)q[i+k]=q[i+k]?Swim.mix(q[i+k],A[k],a):A[k]}};
+ const grabStep=dt=>{const g=gr,p=g.p;g.t+=dt;G.a+=wrap(g.a-G.a)*Math.min(1,dt*12);G.v*=Math.exp(-dt*9);me.pose='lot';const c=Math.cos(G.a),s=Math.sin(G.a),W=(x,y,z)=>[G.x+x*c-y*s,G.y+x*s+y*c,G.z+z*(me.sc||1)];
+  if(g.t<.32){const d=dist(G,p),k=clamp((d-.58)*dt*9,-.05,.05);AZ.move(dt,-Math.sin(g.a)*k,Math.cos(g.a)*k);const u=smooth(0,.28,g.t);me.gra=q=>armTo(q,u,1.24,.44);me.acq=.35*u;return}
+  if(!p.rag&&!g.r){Rag.shove(p,[0,0],0,0);p.rag.nt=1;p.rag.pin={};g.r=1;g.p0=p.rag.pt[2].p.slice();g.p1=p.rag.pt[0].p.slice();Snd.whoosh()}
+  const u=smooth(.32,1.02,g.t),up=smooth(.40,1.10,g.t);
+  if(g.t<1.42&&p.rag){const y=lerp(.50,.17,u),z=lerp(1.18,2.06,up),A=W(-.32,y,z),B=W(.30,y,z+.02),e=smooth(.32,.62,g.t),f=(a,b)=>a.map((v,i)=>lerp(v,b[i],e));p.rag.pin={2:f(g.p0,A),0:f(g.p1,B)};me.gra=q=>{armTo(q,1,lerp(1.24,1.98,up),lerp(.44,.12,u),.27);q[1]=M4.mul(M4.rx(.14*Math.sin(u*Math.PI)),q[1])};me.acq=.42*(1-up)+.04;G.shake=Math.max(G.shake||0,.02);return}
+  if(!g.th){g.th=1;const v=5.2,fx=-Math.sin(G.a),fy=Math.cos(G.a);if(p.rag){p.rag.pin=null;const h=.0111;for(const o of p.rag.pt){o.q[0]=o.p[0]-fx*v*h;o.q[1]=o.p[1]-fy*v*h;o.q[2]=o.p[2]-1.9*h}p.ko=4.5;p.rag.t=.1;p.rag.g1=0;p.rag.big=1;if(p.nem)p.out=1}p.az=null;Snd.whoosh();AZ.slow(.9,.38);add({umore:4,energia:-3});tgt=null}
+  const w=smooth(1.42,1.62,g.t),o=smooth(1.80,2.1,g.t);me.gra=q=>{armTo(q,1-o,lerp(1.98,1.30,w),lerp(.06,.52,w),.24);q[1]=M4.mul(M4.rx(-.30*Math.sin(Math.min(1,w+o*.5)*Math.PI*.7)*(1-o)),q[1])};me.acq=.22*w*(1-o);if(g.t>2.1){gr=null;me.gra=null;me.acq=0}};
+ L.on=()=>{tgt=pick();q=null;gr=null;par=0;me.mc=null;me.pose='lot';UI.toast(tgt?'Guardia alta! Colpisci, para o afferra':'Avvicinati a qualcuno')};
+ L.off=()=>{if(gr&&gr.p.rag)gr.p.rag.pin=null;gr=null;me.gra=null;tgt=null;for(const p of NPC)if(p.az&&p.az.m==='lotta'&&!p.nem){p.az=null;p.wait=1}};
+ L.lost=()=>{for(const p of NPC)if(p.az&&!p.nem)p.az=null};
+ L.info=()=>tgt&&tgt.az&&tgt.az.m==='lotta'?['',tgt.az.hp,tgt.n]:null;
+ L.step=(dt,jx,jy,m)=>{if(gr)return grabStep(dt);if(tgt&&(!valid(tgt)||tgt.rag||dist(G,tgt)>8))tgt=null;if(!tgt||m>.5&&dist(G,tgt)>3)tgt=pick();me.par=(me.par||0)+((par?1:0)-(me.par||0))*Math.min(1,dt*14);
+  if(me.mc){const c=me.mc,r=Mosse.tick(me,dt);if(r)AZ.move(dt,r[0],r[1]);if(c.ln&&c.t/c.sp<c.ln[2])AZ.move(dt,c.ln[0]*dt,c.ln[1]*dt);G.v=0;if(q&&!busy()&&me.mc)atk(q);return}
+  me.pose='lot';const cl=tgt&&dist(G,tgt)<4.2,face=cl?dirTo(G,tgt):m>.12?G.cam.yaw-Math.PI/2-Math.atan2(jx,jy):G.a;AZ.walk(dt,jx,jy,cl?(par?.9:1.7):3.0,face,cl?10:7);if(cl){const d=dist(G,tgt);if(d<.62){const k=(.62-d);AZ.move(dt,Math.sin(face)*k,-Math.cos(face)*k)}}if(q)atk(q)};
+ L.cam=o=>{const por=!APP.land;o.D=(por?2.7:2.45)*G.cam.zoom;o.sh=por?.34:.62;if(tgt&&dist(G,tgt)<4&&!gr){const k=.28;o.piv[0]+=(tgt.x-G.x)*k;o.piv[1]+=(tgt.y-G.y)*k;const w=dirTo(G,tgt)+Math.PI/2;if(!G.drag){const e=wrap(w+.62-G.cam.yaw),e2=wrap(w-.62-G.cam.yaw),z=Math.abs(e)<Math.abs(e2)?e:e2;G.cam.yaw+=z*Math.min(1,o.dt*(Math.abs(z)>.9?1.5:.5));G.cam.pi+=(.05-G.cam.pi)*Math.min(1,o.dt*.8)}}o.piv[2]-=.12;if(gr){o.D+=.7;o.piv[2]+=.2}};
+ /* mente di chi combatte, di chi scappa e di chi guarda; true = ci pensa questa funzione */
+ L.npc=(p,dt)=>{const z=p.az;z.t+=dt;p.d=dist(p,G);p.seated=0;if(z.held){p.v=0;p.pose='lot';p.a+=wrap(dirTo(p,G)-p.a)*Math.min(1,dt*8);if(!gr)z.held=0;return true}
+  if(z.m==='guarda'){const f=tgt||G;p.v=0;if(z.t>z.w&&p.d<4.2&&!z.film){const w=dirTo(G,p);p.a+=wrap(w-p.a)*Math.min(1,dt*7);p.v=2.2;p.pose='walk';Rag.place(p,p.x-Math.sin(p.a)*2.2*dt,p.y+Math.cos(p.a)*2.2*dt);Gait.adv(p,2.2,dt)}else{p.pose=z.t<z.w?'shock':z.film?'phone':'idle';p.a+=wrap(dirTo(p,f)-p.a)*Math.min(1,dt*6)}if(z.t>5&&(AZ.k!=='lotta'||z.t>40||p.d>16))p.az=null;return true}
+  if(z.m==='fuga'){if(z.stun>0){z.stun-=dt;p.v=0;p.pose='shock';kick(p,z,dt);return true}const w=z.fx!==undefined?dirTo({x:z.fx,y:z.fy},p):dirTo(G,p);p.a+=wrap(w+.3*Math.sin(p.seed+z.t)-p.a)*Math.min(1,dt*7);p.v=lerp(p.v||0,3.7,Math.min(1,dt*4));const[X,Y,h]=push(p.x-Math.sin(p.a)*p.v*dt,p.y+Math.cos(p.a)*p.v*dt,.25,p.gz);if(h)p.a+=dt*5*(p.seed%2>1?1:-1);Rag.place(p,X,Y);p.pose='walk';Gait.adv(p,p.v,dt);if(z.t>6.5||p.d>45){p.az=null;p.v=0;p.wait=1}return true}
+  // combattente
+  z.blk=Math.max(0,(z.blk||0)-dt);p.par=(p.par||0)+((z.blk>0?1:0)-(p.par||0))*Math.min(1,dt*13);if(p.mc){const c=p.mc,r=Mosse.tick(p,dt);if(r)mv(p,r[0],r[1]);if(c.ln&&c.t/c.sp<c.ln[2])mv(p,c.ln[0]*dt,c.ln[1]*dt);if(z.stun>0&&p.mc){p.mc=null;p.pose='lot'}return true}
+  p.pose='lot';p.v=p.v||0;const w=dirTo(p,G);p.a+=wrap(w-p.a)*Math.min(1,dt*9);if(z.stun>0){z.stun-=dt;p.v=0;kick(p,z,dt);return true}z.cd-=dt;let vf=0,vl=0;if(AZ.k!=='lotta'&&!p.nem||p.d>20){if(z.t>3){p.az=null;p.wait=1}return true}if(p.d>1.45)vf=p.d>4?3.2:1.5;else if(p.d<.85)vf=-1.1;else{vl=.55*z.side;if(R()<dt*.4)z.side*=-1}const nb=NPC.filter(o=>o!==p&&o.az&&o.az.m==='lotta'&&(o.mc)).length;const u=Math.hypot(vf,vl);const c=Math.cos(p.a),s=Math.sin(p.a);p.v+=(u-p.v)*Math.min(1,dt*7);if(u>.05){p.dir=Math.atan2(-vl,Math.abs(vf)+1e-3)*(vf<0?-1:1);mv(p,(vl*c-vf*s)*dt,(vl*s+vf*c)*dt);Gait.adv(p,p.v,dt*(vf<0?-1:1))}
+  if(z.cd<=0&&p.d<1.75&&!nb&&!gr&&!G.act&&AZ.hp>0){z.cd=(p.nem?1.0:1.5)+R()*1.6;const n=rnd(['jab','cross','hook','bod','kick','up','cr2']),h=HIT[n],sp=.92;const k=Mosse.play(p,n,{sp,mir:R()<.3,end(){if(p.mc===k){p.mc=null;p.pose='lot'}},hit(){L.land(p,me,n)}});const need=clamp(p.d-h[0]-.14,-.35,.95),T=Math.max(.15,(k.ht-.02)/sp);k.ln=[-Math.sin(p.a)*need/T,Math.cos(p.a)*need/T,T]}
+  return true};
+ const mv=(p,dx,dy)=>{const[X,Y]=push(p.x+dx,p.y+dy,.25,p.gz||0);Rag.place(p,X,Y)};const kick=(p,z,dt)=>{if(z.k>0){z.k-=dt;mv(p,z.kx*dt,z.ky*dt)}};L.mv=mv;
+ return L})();
