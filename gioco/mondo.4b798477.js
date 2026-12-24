@@ -2,7 +2,7 @@
 const X6=(()=>{const X={dyn:[],mk:null,M:null,t:0,H:{step:[],opt:[],att:[],pins:[],npc:[],near:[],sec:[]},V:[]},TAU=Math.PI*2;
  X.M0={k:'x',x:0,y:0,a:0,c:1,s:0,seat:[],col:[],act:[],lamps:[],z:0};
  /* stato salvato */
- G.x6={fuel:1,gomme:1,lic:0,rep:20,bat:100,amici:{},foto:[],lav:{},targa:'',punti:0,multe:0,porto:null,casa:{},ord:[],best:{}};X.s=()=>G.x6;
+ G.x6={fuel:1,gomme:1,lic:0,rep:20,bat:100,amici:{},foto:[],lav:{},targa:'',punti:0,multe:0,porto:null,casa:{},ord:[],best:{},mis:{}};X.s=()=>G.x6;
  X.load=o=>{if(o&&typeof o==='object')for(const k in G.x6)if(o[k]!==undefined&&typeof o[k]===typeof G.x6[k])G.x6[k]=o[k];if(o&&o.porto)G.x6.porto=o.porto};
  X.rep=v=>{G.x6.rep=clamp(G.x6.rep+v,0,100)};
  // ---- zone: si comportano come i posti fissi (pavimento, urti, azioni), con o senza modello
@@ -43,7 +43,7 @@ const X6=(()=>{const X={dyn:[],mk:null,M:null,t:0,H:{step:[],opt:[],att:[],pins:
  X.voto=v=>{if(X.M)X.M.pt.push(clamp(v,0,1))};
  const media=m=>m.pt.length?m.pt.reduce((a,b)=>a+b,0)/m.pt.length:1;
  const fine=()=>{const m=X.M,v=media(m);X.M=null;X.mk=null;X.info();if(m.fin)m.fin(v);if(m.paga){const q=Math.round(m.paga*(.55+.45*v)),mc=v>.75?Math.round(m.paga*.22*v):0;earn(q+mc,m.n);X.rep(v>.6?2.5:v<.35?-2:.5);const l=G.x6.lav[m.id||m.n]||(G.x6.lav[m.id||m.n]=[0,0]);l[0]++;l[1]+=q+mc;X.esito(m.n,v,`${q} $${mc?` + ${mc} $ di mancia`:''}`)}UI.hud();UI.save()};
- X.abb=q=>{const m=X.M;if(!m)return;X.M=null;X.mk=null;if(m.dest&&GMap.dest===m.dest)GMap.clear();if(m.s&&m.s.via)m.s.via();if(m.via)m.via();X.info();$('gio').hidden=true;X.gi=null;if(!q)UI.toast('Hai lasciato: '+m.n);UI.hud()};
+ X.abb=q=>{const m=X.M;if(!m)return;if(!q&&m.lascia){m.lascia();return}X.M=null;X.mk=null;if(m.dest&&GMap.dest===m.dest)GMap.clear();if(m.s&&m.s.via)m.s.via();if(m.via)m.via();X.info();$('gio').hidden=true;X.gi=null;if(!q)UI.toast('Hai lasciato: '+m.n);UI.hud()};
  X.esito=(t,v,d)=>{const s=v>.88?5:v>.7?4:v>.5?3:v>.3?2:1;UI.toast(`${t}: ${'★'.repeat(s)}${'☆'.repeat(5-s)}${d?' · '+d:''}`)};
  X.scelta=(t,L)=>{UI.menu(t,L);const m=$('menu');m.lastChild.remove()};
  X.menuAperto=()=>!$('menu').hidden;
