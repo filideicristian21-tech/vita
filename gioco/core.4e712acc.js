@@ -38,7 +38,11 @@ vec3 sky(vec3 d){float h=max(d.z,0.);vec3 c=mix(uHor,uZen,pow(h,.42));float s=ma
 vec3 env0(vec3 r){return mix(vec3(.42,.34,.25)*(uAmb+uSunC*max(uSun.z,0.)*.6),sky(vec3(r.xy,abs(r.z))),smoothstep(-.12,.04,r.z));}
 vec3 envL(vec3 r,float l){if(uEnvW<.5)return env0(r);vec3 t=textureLod(uEnv,r,l).rgb;t*=t;return t/max(1.-t,.02)/(uExp*.5);}
 vec3 env(vec3 r){return envL(r,.6);}
-vec3 tone(vec3 c){if(uProbe>.5){c=max(c,0.)*uExp*.5;return sqrt(c/(1.+c));}c*=uExp;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(.4545));}
+/* luce che arriva davvero dalla scena attorno: cielo, muri al sole, asfalto. a: stima semplice */
+vec3 irr(vec3 a,vec3 n,vec3 w){if(uEnvW<.5||uProbe>.5)return a;vec3 e=envL(n,6.4)*.62+envL(normalize(n+vec3(0.,0.,.35)),7.)*.38;return mix(a,e*1.12,.72*exp(-dot(w,w)*.00006));}
+vec3 tone(vec3 c){if(uProbe>.5){c=max(c,0.)*uExp*.5;return sqrt(c/(1.+c));}c=max(c*uExp*2.35,0.);
+ c=mat3(.842479,.0423282,.0423757,.0784336,.8784686,.0784336,.0792237,.0791661,.879143)*c;c=clamp((log2(max(c,1e-7))+12.47393)/16.5,0.,1.);vec3 x2=c*c,x4=x2*x2;c=15.5*x4*x2-40.14*x4*c+31.96*x4-6.868*x2*c+.4298*x2+.1191*c-.00232;
+ float l=dot(c=max(c,0.),vec3(.2126,.7152,.0722));c=pow(c,vec3(1.34));c=max(mix(vec3(pow(l,1.34)),c,1.30),0.);c=mat3(1.196879,-.0528969,-.0529716,-.0980209,1.151903,-.0980435,-.0990297,-.0989612,1.151074)*c;return clamp(c,0.,1.);}
 vec3 uw(vec3 c,vec3 w,float wl){float d=wl-w.z;if(d<=0.)return c*(.76+.24*smoothstep(0.,.03,-d));vec2 p=w.xy+uEye.xy;float k=1.-abs(ns(p*5.+uTime*vec2(.7,.5))-ns(p*6.3-uTime*vec2(.5,.8)))*2.2;c*=1.+.55*pow(max(k,0.),5.)*max(uSun.z,0.)*exp(-d*1.2);vec3 dp=vec3(.012,.115,.135)*(uAmb*1.1+uSunC*max(uSun.z,0.)*.75);return mix(dp,c*vec3(.50,.86,.92),exp(-d*1.9));}
 float mist(float z1,float d){float H=42.,z0=max(uEye.z,0.),dz=z1-z0;float a=exp(-z0/H),b=exp(-max(z1,0.)/H);float k=abs(dz)<.5?a:(a-b)*H/dz;return uMistK*d*k;}
 vec3 mistC(vec3 r){return uFogC*1.05+uSunC*.22*pow(max(dot(r,uSun),0.),6.)+uNight*vec3(.10,.065,.035)*(1.-uDust);}
