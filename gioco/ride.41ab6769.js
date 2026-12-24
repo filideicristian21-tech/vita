@@ -43,8 +43,8 @@ R.pose=(p,dt)=>{const s=p.rd,g=G_[s.t],b=E.rest[p.av||p.sx],r0=b[0],q0=Gait.geo(
 /* matrice del corpo o del mezzo inclinato in curva e in salita */
 R.tilt=(p)=>{const c=Math.cos(p.a),s=Math.sin(p.a);return M4.mul(new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,p.x,p.y,p.z,1]),M4.mul(M4.rx(p.pt||0),M4.ry(p.rl||0)))};
 /* chi guida sta su un punto un po' dietro all'origine del mezzo: stessa inclinazione, stesso perno a terra */
-R.is=p=>!!p.rd&&!p.rag&&p.pose==='ride';
-R.body=p=>{const M=R.tilt(p.rd),o=M4.mul(M,M4.tr(0,p.rd.py||0,0));return o};
+R.is=p=>!!p.mz||(!!p.rd&&!p.rag&&p.pose==='ride');
+R.body=p=>{if(p.mz)return new Float32Array(p.mz);const M=R.tilt(p.rd),o=M4.mul(M,M4.tr(0,p.rd.py||0,0));return o};
 const parts=(s,M,L)=>{const g=G_[s.t],c=s.col,k=s.t==='mono'?'m':'b',W=(a,w)=>M4.mul(M4.tr(...a),M4.rx(-w));L.push([k+'f',M,c]);const S=M4.mul(M,steerM(g,s.st||0));L.push([k+'s',S,c]);L.push([k+'w',M4.mul(S,W(g.f,s.ph||0)),c]);L.push([k+'w',M4.mul(M,W(g.r,s.ph||0)),c]);if(k==='b'){L.push(['bc',M4.mul(M,W(g.bb,s.cr||0)),c]);for(const e of[1,-1]){const f=(s.cr||0)+(e>0?0:Math.PI);L.push(['bp',M4.mul(M,M4.tr(e*.112,g.bb[1]+Math.sin(f)*g.cr,g.bb[2]+Math.cos(f)*g.cr)),c])}if(s.el)L.push(['be',M,c])}};
 /* tutto quello che si vede, rispetto all'occhio */
 R.draw=e=>{const L=[];if(G.inn||G.start)return L;const go=s=>{const M=R.tilt(s);M[12]-=e[0];M[13]-=e[1];M[14]-=e[2];parts(s,M,L)};if(R.now&&!me.hide0)go(R.now);let n=0;for(const s of R.park)if(s.d<(G.q<.62?26:40)&&n++<(G.q<.62?8:14))go(s);if(R.own&&R.own!==R.now&&Math.hypot(R.own.x-G.x,R.own.y-G.y)<60)go(R.own);for(const p of R.np)if(!p.hide&&!p.cl&&p.d<70){if(p.rag){p.rd.rl=1.36;p.rd.pt=0;p.rd.v=0;p.rd.z=floor(p.rd.x,p.rd.y)+.06}go(p.rd)};return L};

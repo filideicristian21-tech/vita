@@ -4,7 +4,7 @@ const Lotta=AZ.M.lotta=(()=>{const L={btn:[['pugno','pugno','Pugno',84,16,14],['
  const PS=[['jab'],['cross'],['hook',1],['up'],['jab'],['bod'],['cr2'],['hook']],KS=[['kick'],['side'],['kick',1],['spin']];
  let tgt=null,q=null,ci=0,ck=0,lt=0,par=0,gr=null;L.tgt=()=>tgt;
  const dirTo=(a,b)=>Math.atan2(-(b.x-a.x),b.y-a.y),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- const valid=p=>p&&!p.hide&&!p.swimmer&&!p.rider&&p.S&&p.S.length&&!p.inn&&Math.abs(p.z-G.z)<1.2&&!(p.ko);
+ const valid=p=>!p.x6&&p&&!p.hide&&!p.swimmer&&!p.rider&&p.S&&p.S.length&&!p.inn&&Math.abs(p.z-G.z)<1.2&&!(p.ko);
  const pick=()=>{let b=null,bd=5.5;for(const p of NPC){if(!valid(p)||p.rag)continue;const d=dist(G,p)*(p===tgt?.6:1)*(p.az&&p.az.m==='lotta'?.7:1)+Math.abs(wrap(dirTo(G,p)-(G.cam.yaw-Math.PI/2)))*.9;if(d<bd){bd=d;b=p}}return b};
  const busy=()=>me.mc&&me.pose==='clip'&&!(me.mc.t>me.mc.ht+.16);
  /* avversario che entra nella lotta */

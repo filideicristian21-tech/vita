@@ -8,7 +8,7 @@ const Moca=(()=>{const M={ok:false},K=78,TAU=Math.PI*2;let Q=null;
  const samp=(name,x,out)=>{const c=MOCA.c[name],n=c[1];let f=c[3]?(x-Math.floor(x))*n:Math.min(n-1.001,x*c[2]);const i=Math.floor(f),t=f-i,j=c[3]?(i+1)%n:Math.min(n-1,i+1),a=(c[0]+i)*W,b=(c[0]+j)*W;for(let k=0;k<W;k++){const s=k<100?1/32767:1/16000;A[k]=Q[a+k]*s;B_[k]=Q[b+k]*s}return mixq(A,B_,out,t)};
  const len=n=>MOCA.c[n][1]/MOCA.c[n][2],spd=n=>MOCA.c[n][3],cyc=n=>spd(n)*len(n);
  /* camminate: ognuno ha la sua, dalla lenta alla corsa */
- const set=p=>{if(p.mw&&p.mw.s===p.sx)return p.mw;const s=p.sx,r=(p.seed*3.17)%1,w=p===me?'w2':['w1','w2','w2','w4','w1','w3'][r*6|0];const L=[s+(w==='w3'?'w3':'w0'),s+(w==='w3'||w==='w4'?'w1':w),s+'w5',s+'r0',s+'r1',s+'r2'];const c=[...new Set(L)].sort((a,b)=>spd(a)-spd(b));if(w==='w4')c[0]=s+'w4';return p.mw={s,c}};
+ const set=p=>{if(p.mw&&p.mw.s===p.sx)return p.mw;const s=p.sx,r=Math.abs(p.seed*3.17)%1,w=p===me?'w2':['w1','w2','w2','w4','w1','w3'][r*6|0];const L=[s+(w==='w3'?'w3':'w0'),s+(w==='w3'||w==='w4'?'w1':w),s+'w5',s+'r0',s+'r1',s+'r2'];const c=[...new Set(L)].sort((a,b)=>spd(a)-spd(b));if(w==='w4')c[0]=s+'w4';return p.mw={s,c}};
  const pick=(p,v)=>{const c=set(p).c;let i=0;while(i<c.length-2&&v>spd(c[i+1]))i++;return[c[i],c[i+1],clamp((v-spd(c[i]))/(spd(c[i+1])-spd(c[i])||1),0,1)]};
  /* quanto si avanza in un ciclo di due passi: cosi i piedi non scivolano */
  M.stride=(p,v)=>{v/=p.sc||1;const[a,b,t]=pick(p,v);return lerp(cyc(a),cyc(b),t)*(p.sc||1)};
