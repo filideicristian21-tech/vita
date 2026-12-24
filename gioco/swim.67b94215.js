@@ -24,9 +24,9 @@ const arm=(R,M,sh,tg,pole,pw,sd,cup,wf)=>{const q=R[sd],Mi=tp(M);let t=v3.s(tg,s
  const pn=rot(MB,q.palm),w=v3.n(v3.a(pw,f,-v3.d(pw,f))),pf=v3.n(v3.a(pn,f,-v3.d(pn,f)));let tw=Math.atan2(v3.d(v3.x(pf,w),f),v3.d(pf,w));tw=clamp(tw,-1.25,1.25);B=M4.mul(M4.ax(fl,tw*.45),B);
  return[A,B,M4.mul(M4.ax(q.F,tw*.55),M4.rx(wf||0)),M4.rx(cup)]};
 /* braccio che porta il polso in un punto (coordinate del corpo a riposo) */
-S.reach=(sx,sd,w,pole,palm,cup,wf)=>{const R=rest(sx),b=E.rest[sx],k=sx==='f'?.88:1,o=b[2];return arm(R,M4.id(),v3.s(b[sd>0?5:9],o),v3.s([w[0]*k,w[1],w[2]],o),pole,palm,sd,cup,wf)};
+S.reach=(sx,sd,w,pole,palm,cup,wf)=>{const R=rest(sx),b=E.rest[sx],k=sx[0]==='f'?.92:1,o=b[2];return arm(R,M4.id(),v3.s(b[sd>0?5:9],o),v3.s([w[0]*k,w[1],w[2]],o),pole,palm,sd,cup,wf)};
 /* pose complete: matrici locali per osso */
-S.pose=(p,dt)=>{const R=rest(p.sx),b=E.rest[p.sx],o={},t=G.time+(p.seed||0)*3,u=smooth(0,1,p.swM||0),f=p.sph||0,run=p.swR||0;
+S.pose=(p,dt)=>{const R=rest(p.av||p.sx),b=E.rest[p.av||p.sx],o={},t=G.time+(p.seed||0)*3,u=smooth(0,1,p.swM||0),f=p.sph||0,run=p.swR||0;
  const chain=(m0,m1,m2)=>{const M=M4.mul(M4.mul(m0,m1),m2);const q1=rot(m0,v3.s(b[1],b[0])),q2=rot(M4.mul(m0,m1),v3.s(b[2],b[1])),c=v3.a(q1,q2);return{M,sh:s=>v3.a(c,rot(M,v3.s(b[s>0?5:9],b[2])))}};
  const C={},W={};// stile libero
  if(u>.001){const rl=-(.50+.06*run)*Math.cos(T*(f-.75)),pit=-(Math.PI/2-.07);C[0]=M4.mul(M4.rx(pit),M4.rz(rl*.62));C[1]=eul(.02,0,rl*.16);C[2]=eul(.05,.03*Math.sin(T*f),rl*.22);

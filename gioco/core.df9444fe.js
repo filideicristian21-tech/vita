@@ -52,7 +52,13 @@ vec3 envP(vec3 w,vec3 r,float l,float T){return envL(normalize(w+r*T),l);}
 float pudd(vec2 p){return smoothstep(.50,.66,ns(p*.19+4.)*.62+ns(p*.71)*.30+ns(p*2.9)*.08)*smoothstep(.15,.75,uWet);}
 vec3 rip(vec2 p,float px){vec2 g=vec2(0.);if(uRain<.02||px>.03)return vec3(0,0,1);for(int k=0;k<2;k++){vec2 q=p*(k==0?3.1:4.7)+float(k)*7.3,id=floor(q);vec2 f=fract(q);float h=h2(id+float(k)*31.),T=uTime*1.35+h*9.;float n=floor(T);T=fract(T);vec2 c=.5+.28*(vec2(h2(id+n*1.7),h2(id+n*2.9+5.))-.5);vec2 d=f-c;float r=length(d)+1e-4,R=T*.48;float e=exp(-pow((r-R)*22.,2.))*(1.-T)*step(h2(id+n),uRain);g+=d/r*sin((r-R)*48.)*e;}return normalize(vec3(g*.55*smoothstep(.03,.008,px),1.));}
 `;
-const SHADOW=`uniform sampler2DShadow uShadow,uShN;
+const SHADOW=`uniform mediump sampler2DArray uMt;
+/* superfici fotografate: due strati ruotati e mescolati, cosi la ripetizione non si vede. torna il colore relativo e il rilievo */
+vec4 mT(vec2 u,float L,vec2 a,vec2 b){return textureGrad(uMt,vec3(u,L),a,b);}
+vec3 mtl(vec2 p,vec2 of,float L,float sc,float px,float bs,out vec3 nn){vec2 u=p/sc,dx=dFdx(u),dy=dFdy(u);float k=smoothstep(.40,.60,ns((p+of)/sc*.47+L*7.3));if(L>4.5)k=0.;u+=of;const mat2 R=mat2(.8,-.6,.6,.8);vec2 u2=R*u*.87+.37;vec4 t=k<.99?mT(u,L,dx,dy):vec4(0.);if(k>.01)t=mix(t,mT(u2,L,R*dx*.87,R*dy*.87),k);nn=vec3(0.,0.,1.);
+ if(bs>0.&&px<.012*sc){float e=max(px/sc,1.2/1024.);vec2 q=k<.5?u:u2;float h0=mT(q,L,dx,dy).a,hx=mT(q+vec2(e,0.),L,dx,dy).a,hy=mT(q+vec2(0.,e),L,dx,dy).a;nn=normalize(vec3(vec2(h0-hx,h0-hy)*bs/(e*sc)*smoothstep(.012*sc,.004*sc,px),1.));}
+ return pow(t.rgb,vec3(2.2))*2.;}
+uniform sampler2DShadow uShadow,uShN;
 const vec2 PD[8]=vec2[8](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),vec2(.519,.767),vec2(.185,-.893));
 float shad(vec3 w,vec3 n){float r=1.;vec4 q=uSN*vec4(w+n*.018,1.);vec2 e=abs(q.xy);float ed=max(e.x,e.y);
  float a=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.283;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));

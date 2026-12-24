@@ -2,7 +2,7 @@
 const Gait=(()=>{const g={},T=Math.PI*2;
  /* lunghezza del ciclo (due passi) in metri alla velocita data, per una persona alta 1,80 */
  g.stride=v=>lerp(1.50*Math.pow(clamp(v,.25,3)/1.4,.46),1.02+.46*v,smooth(2.05,2.7,v));
- g.adv=(p,v,dt)=>{p.ph+=v*dt*T/g.stride(v)};
+ g.adv=(p,v,dt)=>{p.ph+=v*dt*T/(Moca.ok?Moca.stride(p,Math.max(v,.25)):g.stride(v))};
  const cub=(K,x)=>{let i=0;while(i<K.length-2&&x>K[i+1][0])i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)],h=c[0]-b[0],u=clamp((x-b[0])/h,0,1),m0=(c[1]-a[1])/((c[0]-a[0])||1)*h,m1=(d[1]-b[1])/((d[0]-b[0])||1)*h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*b[1]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*c[1]+(u3-u2)*m1};
  /* inclinazione del piede: punta su positiva. Appoggio e volo */
  const WS=[[0,.33],[.10,.12],[.19,0],[.36,0],[.56,-.03],[.74,-.17],[.90,-.58],[1,-.92]],WF=[[0,-.92],[.16,-.88],[.34,-.48],[.52,-.10],[.68,.08],[.86,.28],[1,.33]],RS=[[0,.10],[.14,0],[.42,0],[.62,-.18],[.82,-.55],[1,-.95]],RF=[[0,-.95],[.22,-1.25],[.48,-1.05],[.70,-.40],[.88,.06],[1,.10]];
@@ -14,7 +14,7 @@ const Gait=(()=>{const g={},T=Math.PI*2;
  const leg=(Q,q,PM,hp,a,th,toe,out)=>{const dx=a[0]-hp[0],dy=a[1]-hp[1],dz=a[2]-hp[2],dn=Math.hypot(dx,dz),mx=(q.L1+q.L2)*.9985;let r=Math.hypot(dn,dy);r=clamp(r,Math.abs(q.L1-q.L2)+.12,mx);const ps=Math.atan2(dy,dn),ph=q.l0-Math.atan2(dx,-dz),A1=Math.acos(clamp((q.L1*q.L1+r*r-q.L2*q.L2)/(2*q.L1*r),-1,1)),A2=Math.acos(clamp((q.L2*q.L2+r*r-q.L1*q.L1)/(2*q.L2*r),-1,1)),t1=ps+A1-q.a1,t2=ps-A2-q.a2;Q[q.h]=M4.mul(tp(PM),M4.mul(M4.ry(ph),M4.rx(t1)));Q[q.h+1]=M4.rx(t2-t1);Q[q.h+2]=M4.mul(M4.rx(th-t2),M4.mul(M4.ry(-ph),M4.rz(out)));Q[q.h+3]=M4.rx(toe)};
  const PMx=b=>M4.mul(M4.rz(b[2]),M4.mul(M4.rx(b[0]),M4.ry(b[1])));
  /* passo o corsa. B sono gli angoli gia ammorbiditi del busto */
- g.walk=(p,B)=>{const q0=G0(p.sx),v=p.v/(p.sc||1),r=smooth(2.0,2.9,v),am=smooth(.05,.9,v),st=lerp(.62,lerp(.40,.31,smooth(2.6,5,v)),r),SL=g.stride(p.v)/(p.sc||1),R=SL*st,k0=q0.leg/.84,Q={},PM=PMx(B[0]),F=[];const sty=p.seed*7.7%1,wd=lerp(.052+.022*sty,.030,r);
+ g.walk=(p,B)=>{const q0=G0(p.av||p.sx),v=p.v/(p.sc||1),r=smooth(2.0,2.9,v),am=smooth(.05,.9,v),st=lerp(.62,lerp(.40,.31,smooth(2.6,5,v)),r),SL=g.stride(p.v)/(p.sc||1),R=SL*st,k0=q0.leg/.84,Q={},PM=PMx(B[0]),F=[];const sty=p.seed*7.7%1,wd=lerp(.052+.022*sty,.030,r);
   let top=1e9;for(const s of[1,-1]){const q=q0[s],u=(((p.ph/T+(s>0?0:.5))%1)+1)%1;let th,y,lift=0,on=0;const yA=R*lerp(.455,.36,r),yB=yA-R;if(u<st){const x=u/st;th=lerp(cub(WS,x),cub(RS,x),r);y=yA-SL*u;on=1}else{const x=(u-st)/(1-st);th=lerp(cub(WF,x),cub(RF,x),r);const m=-SL*(1-st)*lerp(.55,.45,r),x2=x*x,x3=x2*x;y=(2*x3-3*x2+1)*yB+(x3-2*x2+x)*m+(-2*x3+3*x2)*yA+(x3-x2)*m;lift=lerp(.030*Math.sin(Math.PI*Math.pow(x,.85)),lerp(.20,.34,smooth(2.6,5.2,v))*Math.pow(Math.sin(Math.PI*Math.pow(x,.80)),1.25),r)}
    th*=lerp(.45,1,am);const h=M4.pt(PM,q.off),a=ank(q,s*wd,y,th,lift*am);F.push([s,q,h,a,th,u,on])}
   // il corpo passa sopra la gamba d'appoggio come un pendolo e oscilla di lato verso di lei
@@ -24,7 +24,7 @@ const Gait=(()=>{const g={},T=Math.PI*2;
   for(const[s,q,h,a,th,u,on]of F)leg(Q,q,PM,[h[0]+sx,h[1],h[2]+z],a,th,Math.max(0,on?-th*.92:-th*.55*Math.max(0,1-(u-st)/(1-st)*2.4)),-s*lerp(.10,.03,r)*(.5+sty));
   return{q:Q,sx,z}};
  /* in piedi: peso che passa da una gamba all'altra, piedi fermi */
- g.stand=(p,B,t)=>{const q0=G0(p.sx),Q={},PM=PMx(B[0]),sw=p.sw||0,F=p.seed*3.3%1;const sx=sw*.040+.004*Math.sin(t*.9);let z=q0.z0*1.001-.007*Math.abs(sw);const L=[];for(const s of[1,-1]){const q=q0[s],free=clamp(-s*sw,0,1);const x=s*(.098+.030*free),y=free*(.055+.05*F)-.018+(s>0?.012:-.012),h=M4.pt(PM,q.off);const a=ank(q,x,y,0,0),dx=a[0]-h[0]-sx,dy=a[1]-h[1],Lm=(q.L1+q.L2)*.9982;z=Math.min(z,a[2]-h[2]+Math.sqrt(Math.max(.05,Lm*Lm-dx*dx-dy*dy)));L.push([s,q,h,a,free])}for(const[s,q,h,a,free]of L)leg(Q,q,PM,[h[0]+sx,h[1],h[2]+z],a,0,0,-s*(.12+.16*free));return{q:Q,sx,z}};
+ g.stand=(p,B,t)=>{const q0=G0(p.av||p.sx),Q={},PM=PMx(B[0]),sw=p.sw||0,F=p.seed*3.3%1;const sx=sw*.040+.004*Math.sin(t*.9);let z=q0.z0*1.001-.007*Math.abs(sw);const L=[];for(const s of[1,-1]){const q=q0[s],free=clamp(-s*sw,0,1);const x=s*(.098+.030*free),y=free*(.055+.05*F)-.018+(s>0?.012:-.012),h=M4.pt(PM,q.off);const a=ank(q,x,y,0,0),dx=a[0]-h[0]-sx,dy=a[1]-h[1],Lm=(q.L1+q.L2)*.9982;z=Math.min(z,a[2]-h[2]+Math.sqrt(Math.max(.05,Lm*Lm-dx*dx-dy*dy)));L.push([s,q,h,a,free])}for(const[s,q,h,a,free]of L)leg(Q,q,PM,[h[0]+sx,h[1],h[2]+z],a,0,0,-s*(.12+.16*free));return{q:Q,sx,z}};
  /* braccia, busto e testa durante il passo */
  g.upper=(p,b,arms,t)=>{const v=p.v,r=smooth(2.0,2.9,v),am=smooth(.1,1.1,v),f=p.ph,s1=p.seed*5.1%1,s2=p.seed*9.7%1,sg=p.sx==='f'?1:0,c=Math.cos(f),s=Math.sin(f);const yw=lerp(.085+.03*sg,.11,r)*am,ls=lerp(.045+.030*sg,.05,r)*am,tr=p.trn||0,ac=p.acc_||0;
   // f=0 appoggio del destro davanti: bacino ruotato con il destro avanti, spalle al contrario
@@ -51,5 +51,5 @@ const Gait=(()=>{const g={},T=Math.PI*2;
   const hw=(s,k,q,bt)=>[[s*(.165+.075*q),.215+.115*k,1.075+.10*k+.045*bt+.03*q],[s*.7,-.9,-.5],[s*(-.75+.5*q),.15,.35+.6*k],.22+.18*(1-k),.10*bt];p.ar={w:Math.max(on,o2)*.98,1:on>.02?hw(1,on*(.45+.55*a),R,beat):null,[-1]:o2>.02?hw(-1,o2*(.45+.55*R),a,-beat):null,k1:on,k2:o2};
   const nod=smooth(.62,.9,H(n,p.seed+4));b[4]=[-.02+.055*Math.sin(t*5.2)*nod+.02*beat,.05*(R-.5)+(p.sw||0)*.03,.14*(a-.5)];b[3]=[.03+.02*on,0,.05*(R-.5)]};
  /* braccia guidate dalla mano: si mescolano con quelle libere */
- g.reach=(p,B,Q,dt)=>{const ar=p.pose==='idle'||p.pose==='talk'?p.ar:null;for(const s of[1,-1]){const st=p.aq||(p.aq={}),c=st[s]||(st[s]={w:0,m:null}),tg=ar&&ar[s],w=tg?ar.w*(ar.k1===undefined?1:s>0?ar.k1:ar.k2):0;c.w+=clamp(w-c.w,-dt*3.2,dt*2.6);if(c.w<.004)continue;if(tg)c.m=Swim.reach(p.sx,s,...tg);if(!c.m)continue;const e=c.w*c.w*(3-2*c.w),i=s>0?5:9;for(let k=0;k<4;k++){const a=B[i+k]||[0,0,0];let m=M4.mul(M4.rz(a[2]),M4.mul(M4.rx(a[0]),M4.ry(a[1])));if(k===0)m=M4.mul(m,M4.ry(s*.50));Q[i+k]=Swim.mix(m,c.m[k],e)}}};
+ g.reach=(p,B,Q,dt)=>{const ar=p.pose==='idle'||p.pose==='talk'?p.ar:null;for(const s of[1,-1]){const st=p.aq||(p.aq={}),c=st[s]||(st[s]={w:0,m:null}),tg=ar&&ar[s],w=tg?ar.w*(ar.k1===undefined?1:s>0?ar.k1:ar.k2):0;c.w+=clamp(w-c.w,-dt*3.2,dt*2.6);if(c.w<.004)continue;if(tg)c.m=Swim.reach(p.av||p.sx,s,...tg);if(!c.m)continue;const e=c.w*c.w*(3-2*c.w),i=s>0?5:9;for(let k=0;k<4;k++){const a=B[i+k]||[0,0,0];let m=M4.mul(M4.rz(a[2]),M4.mul(M4.rx(a[0]),M4.ry(a[1])));if(k===0)m=M4.mul(m,M4.ry(s*.50));Q[i+k]=Swim.mix(m,c.m[k],e)}}};
  return g})();
