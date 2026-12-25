@@ -24,7 +24,7 @@ const Fac=(()=>{const F={n:0,cells:[],R:430,ok:false},S1=b=>(b*73+41)&255,S2=b=>
      else base(w*.35*(s1&1?1:-1),d*.3,h+.1,1.3,1.1,.9,4,220);
      const k=(s1>>2)&3;const k2=(k+1)&3;face(k2,(r(9)-.5)*2,.9,.05,.42,.1,.75,4,120);}
     continue}
-   if(t===5){ring(.18,h-.35,.42,3);if(D<260){for(let i=0;i<4;i++)base((i-1.5)*w*.45,0,h,1.6,Math.min(3,d*.5),1.1,4,240);for(let k=0;k<4;k++){const[nb,f]=bays(k);for(let i=0;i<nb;i++)face(k,(i+.91-nb/2)*f,2.6,0,1.5,5.05,.14,3,200)}}continue}
+   if(t===5){ring(.18,h-.35,.42,3);if(D<260)for(let i=0;i<4;i++)base((i-1.5)*w*.45,0,h,1.6,Math.min(3,d*.5),1.1,4,240);continue}
    const tall=h>60,G_=t===2||t===3||t===7,ph=(G_?h>9:t===1?h>26:h>17);
    // tetto: parapetto, corona, locale macchine, unita di trattamento aria
    ring(t===1||t===6?.38:.10,h-.42,t===1||t===6?.40:.30,t===1||t===6?1:G_?3:1);if(G_&&tall&&b.top&&s1>90)ring(.03,h,3+4*r(3),12);else ring(.02,h,1.15,9);
