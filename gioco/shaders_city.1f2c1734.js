@@ -123,7 +123,7 @@ COMMON+CITY+SHADOW+`in vec3 w,N;in float H;out vec4 o;void main(){if(H<.06)disca
 fac:FACS,
 /* sagoma di un palazzo per nascondere cio che sta dietro: solo le quattro pareti, rientrate di 70 cm */
 occ:COMMON+CITY+Hill.glsl+`layout(location=0)in vec3 v;layout(location=2)in vec2 p;layout(location=3)in float h;layout(location=4)in vec2 s;layout(location=5)in float r;layout(location=6)in vec3 toe;uniform vec4 uHide;uniform float uR;
-void main(){vec2 o=(p-.5)*uS,hc=o-uHide.xy;float H=h*.1-.5;if(H<2.||distance(o,uEye.xy)>uR+30.||dot(hc,hc)<=uHide.z||min(s.x,s.y)<3.){gl_Position=vec4(2.,2.,2.,1.);return;}float a=r/256.*3.14159265,c=cos(a),n=sin(a);vec2 l=v.xy*(s-1.4);float z0=toe.y>.5?hH(o):0.;gl_Position=uVP*vec4(o+vec2(l.x*c-l.y*n,l.x*n+l.y*c)-uEye.xy,v.z*H+z0-uEye.z,1.);}`,
+void main(){vec2 o=(p-.5)*uS;float H=h*.1-.5;if(H<2.||distance(o,uEye.xy)>uR+30.||hid(uHide,o,s,r/256.*3.14159265)||min(s.x,s.y)<3.){gl_Position=vec4(2.,2.,2.,1.);return;}float a=r/256.*3.14159265,c=cos(a),n=sin(a);vec2 l=v.xy*(s-1.4);float z0=toe.y>.5?hH(o):0.;gl_Position=uVP*vec4(o+vec2(l.x*c-l.y*n,l.x*n+l.y*c)-uEye.xy,v.z*H+z0-uEye.z,1.);}`,
 build:[COMMON+CITY+Hill.glsl+`layout(location=0)in vec3 v;layout(location=1)in vec3 n;layout(location=2)in vec2 p;layout(location=3)in float h;layout(location=4)in vec2 s;layout(location=5)in float r;layout(location=6)in vec3 toe;
 out vec3 w,N;out vec4 L;uniform vec4 uHide;flat out vec2 F2;flat out vec4 I;flat out vec3 J;flat out vec2 Rf;flat out float zb;void main(){float a=r/256.*3.14159265;float c=cos(a),sn=sin(a);float H=h*.1;bool rf=n.z>1.5;vec2 q=v.xy,ss=s;vec3 nn=n;float z=v.z*H;Rf=vec2(0.);
  zb=toe.y>.5?hH((p-.5)*uS):0.;vec2 l;
@@ -132,7 +132,7 @@ out vec3 w,N;out vec4 L;uniform vec4 uHide;flat out vec2 F2;flat out vec4 I;flat
   l=tn?vec2(-lp.y,lp.x):lp;if(tn)d=vec2(-d.y,d.x);nn=ph?normalize(vec3(d*ri/max(m,.1),1.)):vec3(0.,0.,1.);if(ph)Rf=d;}
  else{l=v.xy*s;if(v.z<.5&&toe.y>.5)z=-4.;}
  w=vec3((p-.5)*uS+vec2(l.x*c-l.y*sn,l.x*sn+l.y*c),z+zb)-uEye;N=vec3(nn.x*c-nn.y*sn,nn.x*sn+nn.y*c,nn.z);L=vec4(l,z,abs(n.x)>abs(n.y)?l.y+s.y*.5:l.x+s.x*.5);F2=abs(n.x)>abs(n.y)?vec2(s.y,n.x>0.?0.:1.):vec2(s.x,n.y>0.?2.:3.);I=vec4(toe.x,toe.z/255.,H,0.);J=vec3(s*.5,p.x*913.+p.y*377.);
- vec2 hc=(p-.5)*uS-uHide.xy;gl_Position=dot(hc,hc)>uHide.z?uVP*vec4(w,1.):vec4(2.,2.,2.,1.);}`,
+ gl_Position=hid(uHide,(p-.5)*uS,ss,a)?vec4(2.,2.,2.,1.):uVP*vec4(w,1.);}`,
 COMMON+CITY+SHADOW+WALLF+`in vec3 w,N;in vec4 L;flat in vec2 F2;flat in vec4 I;flat in vec3 J;flat in vec2 Rf;flat in float zb;uniform float uCyl,uPR;uniform mediump sampler2DArray uFa,uMu;out vec4 o;
 float bx(vec2 p,vec2 c,vec2 h,float a){vec2 e=h-abs(p-c);return smoothstep(-a,a,min(e.x,e.y));}
 void main(){vec3 n=normalize(N),rd=normalize(w);float d=length(w),nv=max(abs(dot(n,rd)),.04),px=d*uPix/max(nv,.18);int t=int(I.x+.5);float e=I.y,e2=fract(e*7.31+J.z),e3=fract(e*23.7+J.z*3.1);

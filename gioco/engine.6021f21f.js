@@ -22,7 +22,7 @@ const delta=async s=>{const d=new Int32Array((await ungz(s)).buffer);for(let i=1
 const vao=f=>{const v=gl.createVertexArray();gl.bindVertexArray(v);f();gl.bindVertexArray(null);return v};
 const meshSet=async m=>{const V=await ungz(m.v),I=await delta(m.t);return{v:vao(()=>{buf(V);at(0,3,I16,1,12,0);at(1,3,I8,1,12,6);at(2,3,U8,0,12,9);buf(I,gl.ELEMENT_ARRAY_BUFFER)}),n:I.length}};
 const tex=(w,h,i,f,t,fl,d=null)=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,d);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,fl],[gl.TEXTURE_MAG_FILTER,fl],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return x};
-const ub=gl.createBuffer(),FR=new Float32Array(92);
+const ub=gl.createBuffer(),FR=new Float32Array(144);
 E.rest={};E.body={};E.hair={};
 async function load(step){
  step('Accendo le luci della città…');prog('av',AVS.vs,AVS.fs);prog('dav',AVS.vs,AVS.df);AV.init(gl);for(const k of['ground','road','rhill','hill','build','fac','mon','bake','tree','treeX','boat','jet','blur','rain'])prog(k,...SH[k]);prog('cars',...SH.car);prog('sea',...SH.sea);prog('drop',...SH.drop);for(const k in SET)prog(k,...SET[k]);for(const k in FXS)prog(k,...FXS[k]);for(const k in Reale.prog)prog(k,...Reale.prog[k]);E.hide=[0,0,0,0];prog('dset',SET.set[0],DEPTH);prog('occ',SH.occ,DEPTH);prog('dcar',SET.car[0],DEPTH);prog('dsup',SET.sup[0],DEPTH);prog('dpalm',SET.palm[0],DEPTH);prog('dtrv',SET.trv[0],`#version 300 es
@@ -104,6 +104,7 @@ E.draw=(sc)=>{AV.tick(sc.people);const{b,W,H,env:V}=sc,e=b.e,as=W/H,ty=Math.tan(
  // ombre
  FR.fill(0);FR.set(shMat(E.shF,S,E.farC=(!E.farC||Math.hypot(E.farC[0]-FC[0],E.farC[1]-FC[1])>90)?[...FC]:E.farC,e,farR,2600),0);FR.set(shMat(E.shN,S,[FC[0]+b.f[0]*nR*.35,FC[1]+b.f[1]*nR*.35,FC[2]],e,nR,70),16);
  {const mR=E.mR||78,q=E.mid;if(!q||Math.hypot(q.c[0]-FC[0]-b.f[0]*30,q.c[1]-FC[1]-b.f[1]*30)>13||q.v!==E.mv||q.h!==E.hide[0]||q.s[0]*S[0]+q.s[1]*S[1]+q.s[2]*S[2]<.99996)E.mid={c:[FC[0]+b.f[0]*30,FC[1]+b.f[1]*30,FC[2]],s:[...S],v:E.mv,h:E.hide[0],n:1};FR.set(shMat(E.shM,E.mid.s,E.mid.c,e,mR,160),72);FR[88]=Graf.p.qf}
+ {const d=E.dis;FR[89]=d?d.on:0;if(d&&d.on){FR[90]=d.bt;FR[91]=d.en;for(let i=0;i<6;i++){const p=d.L[i],o=92+i*4;FR[o]=p[0]-e[0];FR[o+1]=p[1]-e[1];FR[o+2]=p[2]-e[2];FR[o+3]=p[3];FR.set(d.D[i],116+i*4)}FR.set([d.B[0]-e[0],d.B[1]-e[1],d.B[2]-e[2],d.B[3]],140)}}
  FR.set([...e,sc.time,...S,V.night,...V.sc,V.fog*(Volo.on?lerp(1,.5,smooth(150,900,e[2])):1),...V.zen,pix,...V.hor,farR,...V.amb,V.halo,...V.fogc,V.exp,D.S,sc.shadows?nR:0,V.lamp,sc.clock],32);const X=sc.wx;FR.set([X.cloud,X.mist,X.wet,X.rain,X.dust,X.flash],66);gl.bindBufferBase(gl.UNIFORM_BUFFER,0,ub);gl.bufferData(gl.UNIFORM_BUFFER,FR,gl.DYNAMIC_DRAW);
  let CB=b,CX=tx,CP=pix;const cull=(t,far,R=1450)=>{const x=t.x-e[0],y=t.y-e[1],z=CB.f[0]*x+CB.f[1]*y+CB.f[2]*((t.z||0)-e[2]),h=CB.r[0]*x+CB.r[1]*y,rr=R+(t.h||0)*.5+(t.z?260:0);return z<-rr||Math.abs(h)>Math.max(z,0)*CX+rr*1.6?-1:Math.max(1,Math.hypot(x,y,e[2])-R)};
  /* palazzi entro pochi metri: un elenco corto, rifatto quando ci si sposta, invece di tutto il quartiere */

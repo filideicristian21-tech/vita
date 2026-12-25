@@ -3,7 +3,10 @@
 const NOISE=(()=>{const v=new Uint8Array(65536);let s=1234567;for(let i=0;i<65536;i++){s=Math.imul(s,1664525)+1013904223|0;v[i]=(s>>>16)&255}const t=new Uint8Array(262144);for(let j=0;j<256;j++)for(let i=0;i<256;i++){const o=(j*256+i)*4,a=(i+1)&255,b=((j+1)&255)*256;t[o]=v[j*256+i];t[o+1]=v[j*256+a];t[o+2]=v[b+i];t[o+3]=v[b+a]}return{v,t}})();
 const COMMON=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;uniform highp sampler2D uNs;
-layout(std140)uniform Fr{mat4 uSM,uSN;vec4 a_,b_,c_,d_,e_,f_,g_,h_,i_,j_;mat4 uSD;vec4 kk_;};
+layout(std140)uniform Fr{mat4 uSM,uSN;vec4 a_,b_,c_,d_,e_,f_,g_,h_,i_,j_;mat4 uSD;vec4 kk_;vec4 dl_[6];vec4 dd_[6];vec4 db_;};
+#define uDis kk_.y
+#define uBt kk_.z
+#define uEn kk_.w
 #define uQF kk_.x
 #define uEye a_.xyz
 #define uTime a_.w
@@ -31,6 +34,11 @@ uniform mat4 uVP;uniform samplerCube uEnv;
 #define uWet j_.x
 #define uRain j_.y
 #define uDust j_.z
+/* un interno aperto nasconde i palazzi che ci cadono dentro: due rettangoli ruotati che si toccano */
+bool hid(vec4 H,vec2 o,vec2 s,float a){if(H.w<=0.)return false;vec2 d=o-H.xy;if(dot(d,d)>12000.)return false;vec2 h=vec2(floor(H.w)*.1,fract(H.w)*100.),e=s*.5-.12;float r=a-H.z,C=abs(cos(r)),S=abs(sin(r)),c=cos(H.z),n=sin(H.z);vec2 l=abs(vec2(d.x*c+d.y*n,-d.x*n+d.y*c));if(l.x>h.x+e.x*C+e.y*S||l.y>h.y+e.x*S+e.y*C)return false;c=cos(a);n=sin(a);l=abs(vec2(d.x*c+d.y*n,-d.x*n+d.y*c));return l.x<e.x+h.x*C+h.y*S&&l.y<e.y+h.x*S+h.y*C;}
+/* luci della discoteca: teste mobili colorate, luce di fondo a tempo e puntini della palla a specchi */
+vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
+vec3 disco(vec3 w,vec3 n){if(uDis<=0.)return vec3(0.);vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 L=dl_[i].xyz-w;float d=length(L);L/=d;float k=dot(-L,dd_[i].xyz);s+=mix(hue(dd_[i].w),vec3(1.),.12)*smoothstep(.955,.990,k)*dl_[i].w*(.18+.82*max(dot(n,L),0.))/(1.+.03*d*d);}float b=exp(-3.5*fract(uBt));s+=mix(hue(uBt*.021+.60),hue(uBt*.021+.90),.5+.5*n.x)*(.085+.11*b*(.4+uEn));s+=vec3(.10,.09,.13)*(.6+.4*n.z);vec3 B=w-db_.xyz;float r=length(B);B/=r;vec2 g=vec2(atan(B.y,B.x)*5.0930+uBt*.22,B.z*11.);float q=smoothstep(.20,.05,length((fract(g)-.5)*vec2(sqrt(max(1.-B.z*B.z,.02)),.8)));s+=vec3(1.,.97,.92)*q*db_.w*max(dot(n,-B),0.)*1.6/(1.+.05*r*r);return s*uDis;}
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 t=texelFetch(uNs,ivec2(i)&255,0);t.xy=mix(t.xz,t.yw,f.x);return mix(t.x,t.y,f.y);}

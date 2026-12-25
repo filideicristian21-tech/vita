@@ -25,7 +25,7 @@ const X6=(()=>{const X={dyn:[],mk:null,M:null,t:0,H:{step:[],opt:[],att:[],pins:
    /* nastro che segue una linea: da a a b metri dal centro */
    nastro(P,a,b,z,m,ch){const n=P.length;const T=i=>{const p=P[(i-1+n)%n],q=P[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return[-(q[1]-p[1])/l,(q[0]-p[0])/l]};for(let i=0;i<(ch?n:n-1);i++){const j=(i+1)%n,u=ch?T(i):T(Math.max(1,Math.min(n-2,i))),v=ch?T(j):T(Math.max(1,Math.min(n-2,j))),A=P[i],B=P[j],zz=typeof m==='function'?m(i):m;if(zz===null)continue;K.quad([A[0]+u[0]*a,A[1]+u[1]*a,z],[B[0]+v[0]*a,B[1]+v[1]*a,z],[B[0]+v[0]*b,B[1]+v[1]*b,z],[A[0]+u[0]*b,A[1]+u[1]*b,z],zz)}return K},
    fine(n){const a=new Float32Array(o);E.att[n]=E.mkAtt(a);return n}};return K};
- X.FI={i_cinema:(a,b)=>{const r=Math.floor((b+4.4)/1.75);return r>0?Math.min(r,5)*.2:0},i_disco:(a,b)=>Math.abs(a)<5&&b>-4.4&&b<3.4?.12:0};
+ X.FI={i_cinema:(a,b)=>{const r=Math.floor((b+4.4)/1.75);return r>0?Math.min(r,5)*.2:0},i_disco:(a,b)=>b<-6.4&&Math.abs(a)<6.5?(b<-9.6&&Math.abs(a)<2.1?1.15:.8):b<-8.4&&b>-10.2&&a>=6.5&&a<7.76?(a<6.92?.6:a<7.34?.4:.2):Math.abs(a)<6&&b>-5.6&&b<4.4?.12:a<-8&&b>-5.4&&b<6.6?(a<-8.4?.36:.18):0};
  // ---- indicatore a freccia sul punto dove andare
  X.att=(L,e,V)=>{const p=X.mk;if(p&&!G.inn==!p.inn){const z=(p.z===undefined?floor(p.x,p.y):p.z),d=Math.hypot(p.x-e[0],p.y-e[1]),k=clamp(d/14,1,9);const C=Math.cos(G.time*1.6)*k,S=Math.sin(G.time*1.6)*k;V.push(['z_freccia',new Float32Array([C,S,0,0,-S,C,0,0,0,0,k,0,p.x-e[0],p.y-e[1],z+(p.h||1.6)+k*.7+.16*Math.sin(G.time*3)-e[2],1]),null,1])}for(const f of X.H.att)f(L,e,V)};
  X.rel=(M,e)=>{const m=new Float32Array(M);m[12]-=e[0];m[13]-=e[1];m[14]-=e[2];return m};

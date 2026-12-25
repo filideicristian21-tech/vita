@@ -15,7 +15,7 @@ const Fac=(()=>{const F={n:0,cells:[],R:430,ok:false},S1=b=>(b*73+41)&255,S2=b=>
   const ring=(D,z,h,m,fr)=>base(0,0,z,2*(B.w+D),2*(B.d+D),h,m,fr);
   /* pezzo su una faccia: k faccia, u centro lungo la faccia, l lunghezza, da o0 a o1 verso fuori */
   const face=(k,u,l,o0,o1,z,h,m,fr)=>{const s=k&1?-1:1,o=(o0+o1)/2,p=o1-o0;if(k<2)base(s*(B.w+o),u,z,p,l,h,m,fr);else base(u,s*(B.d+o),z,l,p,h,m,fr)};
-  for(const b of L){if(n>cap)break;if(!(c++&7))yield;if(E.hide[2]&&Math.hypot(b.x-E.hide[0],b.y-E.hide[1])<7)continue;if(SPOTS.some(k=>{const s=E.sets[k];return Math.hypot(s.x-b.x,s.y-b.y)<30}))continue;
+  for(const b of L){if(n>cap)break;if(!(c++&7))yield;if(E.hide[3]&&Street.dentro(b))continue;if(SPOTS.some(k=>{const s=E.sets[k];return Math.hypot(s.x-b.x,s.y-b.y)<30}))continue;
    const ck=Math.floor(b.x/cs)*4096+Math.floor(b.y/cs);W=out.get(ck);if(!W)out.set(ck,W=[]);B=b;const{h,w,d,t,by,D}=b,s1=S1(by),s2=S2(by),nf=Math.max(1,Math.round(h/F.fh(t))),fh=h/nf,st=style(t,by,h,w,d),f0=Math.max(1,Math.ceil((b.z0+.5)/fh)),r=k=>rnd(b.j,k);
    const bays=k=>{const Wf=k<2?2*d:2*w,nb=Math.max(1,Math.round(Wf/F.fw(t,by)));return[nb,Wf/nb,Wf]},nr=D<230;
    if(t===0){ // case: camino, sfiati, portico, condizionatore sul fianco
@@ -48,6 +48,6 @@ const Fac=(()=>{const F={n:0,cells:[],R:430,ok:false},S1=b=>(b*73+41)&255,S2=b=>
    else if(st===10){const k=s1&1?0:2;for(const q of[0,1])face(k+q,((s1>>3)&3)*(k?w:d)*.18-(k?w:d)*.27,Math.min(5,(k?w:d)*.45),-.1,.95,b.z0,h-b.z0+3.4,1);for(let f=f0+7;f<nf;f+=8)ring(.06,f*fh-.02,.7,3)}}
   yield;const P=new Float32Array(n*K),C=[];let i=0;for(const[k,l]of out){if(!l.length)continue;let zt=0;for(let j=0;j<l.length;j+=K)zt=Math.max(zt,l[j+2]+l[j+6]);const ky=((k+2048)%4096+4096)%4096-2048,kx=Math.round((k-ky)/4096);C.push({x:(kx+.5)*cs,y:(ky+.5)*cs,s:i,n:l.length/K,h:zt});P.set(l,i*K);i+=l.length/K}
   return{P,C,n:i,a:[gx,gy],R}}
- F.tick=(ms=2.2)=>{const R=G.q<.6?300:G.q<.8?370:430,hh=E.hide[0]+E.hide[2];if(!job&&(!at||Math.hypot(at[0]-G.x,at[1]-G.y)>(G.mode==='car'?75:45)||hk!==hh||Math.abs(R-F.R)>1)){at=[G.x,G.y];hk=hh;F.R=R;job=make(G.x,G.y,R,G.q<.6?4500:G.q<.8?7500:12000)}
+ F.tick=(ms=2.2)=>{const R=G.q<.6?300:G.q<.8?370:430,hh=E.hide[0]+E.hide[2]+E.hide[3];if(!job&&(!at||Math.hypot(at[0]-G.x,at[1]-G.y)>(G.mode==='car'?75:45)||hk!==hh||Math.abs(R-F.R)>1)){at=[G.x,G.y];hk=hh;F.R=R;job=make(G.x,G.y,R,G.q<.6?4500:G.q<.8?7500:12000)}
   if(!job)return;const t=performance.now();for(;;){const r=job.next();if(r.done){job=null;E.setFac(r.value);F.n=r.value.n;F.ok=true;return}if(performance.now()-t>ms)return}};
  F.now=()=>{at=null;job=null;F.tick(1e9)};return F})();

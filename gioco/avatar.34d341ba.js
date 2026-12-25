@@ -22,7 +22,7 @@ void main(){float L=mt==3?1.:float(mt);vec4 t=texture(uCT,vec3(uv,L));if(mt==2){
  if(hw>.2){vec3 Tt=normalize(vec3(0,0,-1)+n*n.z+vec3(.25,.15,0.)*(n3(P*60.)-.5));vec3 H=normalize(uSun+v);float th=dot(Tt,H);col+=sun*(c*1.6+.02)*pow(sqrt(max(1.-th*th,0.)),26.)*.30*hw*smoothstep(-.2,.4,nl);}
  vec3 rf=reflect(-v,n);float F=f0+(1.-f0)*pow(1.-nv,5.)*(1.-r*.8);col+=envL(rf,1.+r*6.)*F*uIn.x*ao*(1.-r*.55)*mix(.8,.10,hw)+lampL*F*.7*ao*(1.-.92*hw);col+=lampL*ggx(n,v,normalize(vec3(.35,.2,.9)),r,f0)*.9*(1.-.85*hw);
  col+=c*sheen*pow(1.-nv,3.)*(amb+lampL*.5+sun*.3);
- o=vec4(fin(uw(col,w,uIn.z),w),mt==2?clamp(t.a,0.,1.):1.);}`.replace('textureQueryLodX','.5*log2(max(dot(dFdx(uv),dFdx(uv)),dot(dFdy(uv),dFdy(uv)))*1048576.)'),
+ if(uDis>0.)col+=c*disco(w,n)*mix(.55,1.,ao);o=vec4(fin(uw(col,w,uIn.z),w),mt==2?clamp(t.a,0.,1.):1.);}`.replace('textureQueryLodX','.5*log2(max(dot(dFdx(uv),dFdx(uv)),dot(dFdy(uv),dFdy(uv)))*1048576.)'),
 df:`#version 300 es
 precision mediump float;precision mediump sampler2DArray;in vec2 uv;flat in int mt;uniform sampler2DArray uCT;void main(){if(mt==2&&texture(uCT,vec3(uv,2.)).a<.45)discard;}`};
 const AV=(()=>{const A={list:{},raw:{}},want=[];let gl,busy=0,hdq={};
