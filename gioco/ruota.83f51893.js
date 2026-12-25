@@ -106,5 +106,5 @@ const Ruota=(()=>{const R_={on:0},X=X6,PI=Math.PI,TA=PI*2,R=Math.random,NS='http
  $('bRuo').addEventListener('pointerdown',tieni);$('bRuo').addEventListener('contextmenu',e=>e.preventDefault());
  addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||G.start)return;const k=e.key.toLowerCase();if(k==='tab'||k==='q'){e.preventDefault();if(!e.repeat){if(R_.on)R_.chiudi();else{R_.apri();R_.kt=performance.now()}}return}if(!R_.on){if(k==='f'&&!e.repeat&&!AZ.k)tira();return}if(k==='escape')R_.chiudi();if(k==='arrowright'||k==='d'){e.preventDefault();mostra((sel+1)%L().length)}if(k==='arrowleft'||k==='a'){e.preventDefault();mostra((sel<0?0:sel+L().length-1)%L().length)}if(k==='arrowup'||k==='arrowdown'){e.preventDefault();tab=tab==='a'?'o':'a';sel=-1;disegna()}if(k==='enter'&&sel>=0)scegli();if(k>='1'&&k<='9'&&L()[+k-1]){sel=+k-1;scegli()}});
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();if((k==='tab'||k==='q')&&R_.on&&performance.now()-R_.kt>280&&sel>=0)scegli()});
- R_.hud=ok=>{};R_.T=T;R_.scegli=(t,k)=>{tab=t;sel=L().findIndex(v=>v[0]===k);scegli()};
+ R_.hud=ok=>{};/* controller */R_.mostra=mostra;R_.n=()=>L().length;R_.sel=()=>sel;R_.ok=scegli;R_.altra=()=>{tab=tab==='a'?'o':'a';sel=-1;disegna()};R_.T=T;R_.scegli=(t,k)=>{tab=t;sel=L().findIndex(v=>v[0]===k);scegli()};
  return R_})();

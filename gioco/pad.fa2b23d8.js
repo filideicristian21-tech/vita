@@ -1,0 +1,66 @@
+// Controller PlayStation (e simili): tasti di gioco, menu con le frecce, simboli sui bottoni dello schermo
+const Pad=(()=>{const P={on:0},$=i=>document.getElementById(i),X=0,O=1,Q=2,T=3,L1=4,R1=5,L2=6,R2=7,SH=8,OP=9,L3=10,R3=11,SU=12,GIU=13,SX=14,DX=15,TP=17;
+ const SI={0:'✕',1:'○',2:'□',3:'△',4:'L1',5:'R1',6:'L2',7:'R2',8:'Share',9:'Options',10:'L3',11:'R3',12:'▲',13:'▼',14:'◀',15:'▶',17:'Touch'};
+ document.head.append(Object.assign(document.createElement('style'),{textContent:`.pad [data-p]::before{content:attr(data-p);position:absolute;top:-9px;left:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#f4efe8;color:#1d1a18;font:700 14px/24px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 5px #0008;z-index:3;pointer-events:none;letter-spacing:0}
+.pad #opt button,.pad #bRun,.pad #azs button,.pad #leg button{position:relative}.pad .pf{outline:3px solid #fff!important;outline-offset:3px;box-shadow:0 0 0 7px #ff7a45!important}.pad #joy,.pad #dL,.pad #dR{opacity:0;pointer-events:none}
+#pmi{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ff7a45;border-radius:50%;box-shadow:0 0 0 2px #0007,inset 0 0 0 2px #0007;pointer-events:none;z-index:60}#pmi::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ff7a45}
+#pgu{position:absolute;inset:0;z-index:70;background:#1d1a18f2;color:#f4efe8;overflow:auto;padding:calc(var(--H)*.05) 24px}#pgu h2{margin:0 0 12px;text-align:center;font-size:24px}#pgu .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 32px;max-width:1080px;margin:0 auto}#pgu h3{margin:4px 0 6px;font-size:17px;color:#ff9a6e}#pgu p{margin:3px 0;font-size:15px;line-height:1.4;display:flex;gap:10px}#pgu p b{flex:0 0 84px;text-align:right;font-weight:700}#pgu button{display:block;margin:0 auto 14px;min-height:44px;padding:0 28px}`}));
+ const vis=e=>{if(!e||e.hidden||e.disabled)return false;const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&s.pointerEvents!=='none'};
+ // ---- menu: il primo pannello aperto prende il controllo
+ const RAD=['pgu','no3d','turn','barb','amM','menu','dlg','phone','start','cust','gio','ser'];let fo=null,ro=null;
+ const radice=()=>{for(const i of RAD){const e=$(i);if(!vis(e))continue;if(i==='phone'&&!UI.phoneOpen())continue;if((i==='gio'||i==='ser')&&!lista(e).length)continue;return e}return null};
+ const lista=r=>[...r.querySelectorAll('button,input,a[href],select,textarea,summary,[role=button]')].filter(vis);
+ const fuoco=e=>{if(fo===e)return;fo&&fo.classList.remove('pf');fo=e;if(e){e.classList.add('pf');e.scrollIntoView({block:'nearest',inline:'nearest'})}};
+ const passo=(dx,dy)=>{const L=lista(ro);if(!L.length)return;if(!fo||!L.includes(fo))return fuoco(L[0]);if(dx&&fo.type==='range'){fo.value=+fo.value+dx*((+fo.max||100)-(+fo.min||0))/20;for(const n of['input','change'])fo.dispatchEvent(new Event(n,{bubbles:true}));return}
+  const c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},[a,b]=c(fo);let m=null,d=1e9;for(const e of L){if(e===fo)continue;const[x,y]=c(e),u=(x-a)*dx+(y-b)*dy,v=Math.abs((x-a)*dy)+Math.abs((y-b)*dx);if(u<6)continue;const k=u+v*2.2;if(k<d){d=k;m=e}}if(m){fuoco(m);Snd.click()}else{const l=fo.closest('.list,.li')||ro;l.scrollBy&&l.scrollBy(dx*80,dy*80)}};
+ /* come un tocco vero: funziona anche con i bottoni che rispondono appena li premi */
+ const tocca=e=>{if(!e)return;const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',clientX:r.left+r.width/2,clientY:r.top+r.height/2,button:0};try{e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o))}catch{}if(/INPUT|TEXTAREA|SELECT/.test(e.tagName)&&e.type!=='checkbox'&&e.type!=='range')e.focus();else e.click()};
+ const indietro=()=>{const i=ro.id;if(i==='phone'){const k=[...ro.querySelectorAll('button')].filter(vis).find(b=>/indietro|torna/i.test((b.getAttribute('aria-label')||'')+b.textContent)&&b.textContent.length<14);if(k&&UI.X&&UI.X.app())return tocca(k);return UI.phone(false)}if(i==='dlg')return $('dx').click();const b=lista(ro).reverse().find(b=>/^(chiudi|esci|annulla|basta|indietro|lascia)/i.test(b.textContent.trim()));if(b)tocca(b)};
+ // ---- tasti delle azioni: per ogni modo, quale bottone fa cosa
+ const AZT={lotta:{[Q]:'pugno',[T]:'calcio',[O]:'presa',[R1]:'para',[L2]:'para',[GIU]:'esci'},spari:{[R2]:'spara',[L2]:'mira',[Q]:'ric',[O]:'riparo',[R3]:'foc',[GIU]:'esci'},tuffi:{[X]:'apri',[GIU]:'esci'},pallone:{[Q]:'tira',[X]:'pass',[R2]:'corri',[GIU]:'esci'},calcio:{[Q]:'tira',[X]:'pass',[GIU]:'esci'},golf:{[X]:'col',[T]:'maz',[GIU]:'esci'},volley:{[X]:'col',[GIU]:'esci'},nuoto:{[L1]:'sx',[R1]:'dx',[GIU]:'esci'},mezzo:{[R2]:'su',[L2]:'giu',[X]:'turbo',[L3]:'clac',[T]:'esci'}};
+ const freno=()=>[...$('app').querySelectorAll('button')].find(b=>b.textContent.trim()==='Freno a mano'&&vis(b)),resa=()=>$('leg')&&[...$('leg').querySelectorAll('button')].filter(vis)[0];
+ const mappa=()=>{const k=AZ.k;if(!k)return null;if(AZT[k])return AZT[k];const o={[GIU]:'esci'},s=[X,Q,T,O];(AZ.M[k].btn||[]).filter(b=>b[0]!=='esci').forEach((b,i)=>{if(s[i]!==undefined)o[s[i]]=b[0]});return o};
+ const premi=(id,v)=>{const e=$('az_'+id);if(id==='esci'&&!e)return;AZ.press(id,v);e&&e.classList.toggle('on',!!v)};
+ const segna=()=>{for(const e of document.querySelectorAll('[data-p]'))e.removeAttribute('data-p');if(!P.on)return;const s=(e,t)=>{if(e&&vis(e))e.dataset.p=SI[t]};if(radice()||GMap.open)return;const o=[...$('opt').children];s(o[0],X);if(!AZ.k)s(o[1],T);s($('bLot'),Q);s($('bArm'),L2);s($('bRuo'),L1);s($('bRun'),L3);s($('bPhone'),SU);s($('map'),TP);s($('dG'),R2);s($('dB'),L2);s($('dA'),Q);s($('ci_x'),O);if(G.mode==='car')s(freno(),O);s(resa(),DX);const m=mappa();if(m)for(const k in m)if(!(m[k]==='para'&&+k===L2))s($('az_'+m[k]),+k)};
+ // ---- guida dei tasti
+ P.guida=()=>{if($('pgu'))return $('pgu').remove();const d=document.createElement('div');d.id='pgu';const h=document.createElement('h2');h.textContent='Tasti del controller PlayStation';const g=document.createElement('div');g.className='g';
+  for(const[t,L]of[['A piedi',[['L','Cammina'],['R','Guarda attorno'],['L3','Corri'],['✕','Azione (entra, siediti, parla…)'],['△','Seconda azione'],['□','Combatti'],['L2','Tira fuori l’arma'],['L1','Tieni: ruota di armi e oggetti'],['○','Tira dalla sigaretta'],['▲','Telefono'],['Touch','Mappa'],['▶','Arrenditi alla polizia'],['Options','Questi tasti']]],['Con l’arma',[['L2','Mira'],['R2','Spara'],['□','Ricarica'],['○','Abbassati'],['R3','Focus'],['L1','Cambia arma'],['▼','Metti via']]],['Lotta',[['□','Pugno'],['△','Calcio'],['○','Presa'],['R1 o L2','Para'],['▼','Basta']]],['Auto, moto, volo',[['R2','Accelera, sali'],['L2','Frena, scendi'],['L','Sterza'],['✕','Azione, turbo in moto'],['□','Autopilota'],['○','Freno a mano'],['△','Scendi']]],['Menu e mappa',[['Frecce o L','Scegli'],['✕','Conferma'],['○','Indietro'],['L2 R2','Zoom della mappa']]]]){const s=document.createElement('div'),H=document.createElement('h3');H.textContent=t;s.append(H);for(const[a,b]of L){const p=document.createElement('p'),B=document.createElement('b');B.textContent=a;p.append(B,b);s.append(p)}g.append(s)}
+  const b=document.createElement('button');b.textContent='Chiudi';b.onclick=()=>d.remove();d.append(h,b,g);$('app').append(d)};
+ // ---- lettura
+ const pr=[],rip={t:0,k:''};let gg=0,jo=0,dr=0,ts=0,mir=0,ruo=0,fk=null,ult=performance.now();const dz=(x,y,d=.16)=>{const l=Math.hypot(x,y);if(l<d)return[0,0];const k=Math.min(1,(l-d)/(.96-d))/l;return[x*k,y*k]};
+ const trova=()=>{if(fk)return fk;let L=[];try{L=[...navigator.getGamepads()].filter(Boolean)}catch{}return L.find(p=>p.mapping==='standard'&&p.connected)||L.find(p=>p.connected&&p.buttons.length>9)||null};
+ P.vibra=(a,b,ms)=>{const p=trova();try{p&&p.vibrationActuator&&p.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:a,weakMagnitude:b}).catch(()=>{})}catch{}};
+ const acceso=v=>{if(P.on===v)return;P.on=v;$('app').classList.toggle('pad',!!v);if(!v){fuoco(null);molla()}segna();if(v&&!P.det){P.det=1;UI.toast('Controller collegato · Options mostra i tasti')}};
+ const molla=()=>{if(jo)G.joy=[0,0];if(dr)DRV.g=DRV.b=DRV.l=DRV.r=0;jo=dr=0;const m=mappa();if(m)for(const k in m)if(pr[k]&&m[k]!=='esci')premi(m[k],0)};
+ addEventListener('gamepaddisconnected',()=>{if(!trova())acceso(0)});addEventListener('pointerdown',e=>{if(P.on&&e.isTrusted){acceso(0)}},true);
+ const leggi=()=>{const p=trova();const now=performance.now(),dt=Math.min(.05,(now-ult)/1000);ult=now;if(!p||typeof UI==='undefined')return;const B=[],n=p.buttons.length;for(let i=0;i<18;i++){const b=p.buttons[i];B[i]=b?(typeof b==='object'?Math.max(b.value,b.pressed?1:0):b):0}
+  const[lx,ly]=dz(p.axes[0]||0,p.axes[1]||0),[rx,ry]=dz(p.axes[2]||0,p.axes[3]||0,.12);if(!P.on){if(B.some(v=>v>.5)||lx||ly||rx||ry)acceso(1);else return}
+  const giu=i=>B[i]>.35&&!pr[i],su=i=>!(B[i]>.35)&&pr[i];const fine=()=>{for(let i=0;i<18;i++)pr[i]=B[i]>.35};
+  if(now-ts>250){ts=now;segna()}
+  if(!E||!E.gl||$('load')&&!$('load').hidden&&!$('no3d'))return fine();
+  ro=radice();const cin=Scena.ora&&vis($('ci_x'));
+  if(cin){if(giu(O)||giu(X))$('ci_x').click();return fine()}
+  if(giu(OP)&&(!ro||ro.id==='pgu')&&!GMap.open){P.guida();return fine()}
+  // ruota: tieni L1, scegli con una levetta, lascia
+  if(typeof Ruota!=='undefined'&&Ruota.on){const x=Math.hypot(rx,ry)>Math.hypot(lx,ly)?rx:lx,y=x===rx?ry:ly,L=Ruota.n();if(Math.hypot(x,y)>.45)Ruota.mostra(Math.round(((Math.atan2(x,-y)/(2*Math.PI))+1)%1*L)%L);if(giu(DX))Ruota.mostra((Ruota.sel()+1)%L);if(giu(SX))Ruota.mostra((Math.max(0,Ruota.sel())+L-1)%L);if(giu(R1)||giu(T)||giu(SU)||giu(GIU))Ruota.altra();if(giu(X)||su(L1)&&now-ruo>280&&Ruota.sel()>=0)Ruota.ok();else if(giu(O)||giu(L1))Ruota.chiudi();return fine()}
+  // minigiochi a tempo
+  const gi=X6.gi;if(gi&&gi.tap&&gi.k==='barra'){if(giu(X)||giu(R2))gi.tap();return fine()}if(gi&&gi.tap&&gi.k==='ritmo'){for(const[l,a,b]of[[0,SX,Q],[1,GIU,X],[2,SU,T],[3,DX,O]])if(giu(a)||giu(b))gi.tap(l);return fine()}
+  // mappa a tutto schermo
+  let mi=$('pmi');if(GMap.open){if(!mi){mi=document.createElement('div');mi.id='pmi';$('app').append(mi)}if(jo||dr)molla();const mx=lx+rx+(B[DX]>.5)-(B[SX]>.5),my=ly+ry+(B[GIU]>.5)-(B[SU]>.5);if(mx||my)GMap.pan(mx*720*dt,my*720*dt);if(B[R2]>.1||B[L2]>.1)GMap.ingrandisci(Math.exp((B[L2]-B[R2])*1.9*dt));if(giu(X))GMap.punta();const c=[...document.querySelectorAll('#mcard button')].filter(vis);c.forEach((b,i)=>{if(i<2)b.dataset.p=SI[[Q,T][i]]});if(giu(Q)&&c[0])tocca(c[0]);else if(giu(T)&&c[1])tocca(c[1]);if(giu(O)||giu(TP))GMap.show(false);return fine()}else if(mi)mi.remove();
+  // menu
+  if(ro){if(jo||dr)molla();if(!lista(ro).includes(fo))fuoco(lista(ro).find(b=>b.id==='go')||lista(ro)[0]||null);const ax=B[SX]>.5||lx<-.6?-1:B[DX]>.5||lx>.6?1:0,ay=B[SU]>.5||ly<-.6?-1:B[GIU]>.5||ly>.6?1:0,k=ax+','+ay;if(ax||ay){if(k!==rip.k){rip.k=k;rip.t=now+380;passo(ay?0:ax,ay)}else if(now>rip.t){rip.t=now+110;passo(ay?0:ax,ay)}}else rip.k='';
+   if((G.face||G.start)&&rx)G.cam.fy=clamp((G.cam.fy||0)-rx*2.6*dt,-3.2,3.2);if(ry&&fo){const l=fo.closest('.list,.li,.chat')||ro;l.scrollBy&&l.scrollBy(0,ry*900*dt)}if(giu(X))tocca(fo);else if(giu(O)||ro.id==='phone'&&giu(SU)&&0)indietro();return fine()}
+  if(fo)fuoco(null);
+  // visuale
+  if(rx||ry){const mz=AZ.k==='spari'&&mir?.45:1,q=v=>v*(.35+.65*Math.abs(v));G.cam.yaw-=q(rx)*3.1*mz*(G.cam.sens||1)*dt;G.cam.pi=clamp(G.cam.pi+q(ry)*1.9*mz*(G.cam.sens||1)*dt,-.55,1.25)}
+  const o=$('opt').children;
+  if(G.mode==='car'){DRV.g=B[R2]>.06?B[R2]:0;DRV.b=B[L2]>.12?B[L2]:0;DRV.l=lx<0?-lx:0;DRV.r=lx>0?lx:0;dr=1;if(jo){G.joy=[0,0];jo=0}if(giu(Q))$('dA').click();if(giu(X))tocca(o[0]);if(giu(T))tocca([...o].find(b=>/scendi|esci/i.test(b.textContent))||o[0]);if(giu(O))tocca(freno())}
+  else{if(dr){DRV.g=DRV.b=DRV.l=DRV.r=0;dr=0}let y=-ly;if(G.mode==='ride'&&!ly)y=B[R2]>.06?B[R2]:B[L2]>.12?-B[L2]:0;if(lx||y){G.joy=[lx,y];jo=1}else if(jo){G.joy=[0,0];jo=0}
+   const m=mappa();if(m){for(const k in m){const i=+k,id=m[k];if(AZ.k==='spari'&&id==='mira'){if(giu(i)||su(i)&&mir){mir=giu(i)?1:0;premi('mira',1)}continue}if(id==='para'){if(giu(i)||su(i))premi(id,B[R1]>.35||B[L2]>.35?1:0);continue}if(giu(i))premi(id,1);else if(su(i))premi(id,0);if(!AZ.k)break}
+     if(AZ.k!=='spari')mir=0;if(!m[X]&&giu(X))tocca(o[0]);if(AZ.k==='spari'&&giu(X))tocca(o[0])}
+   else{mir=0;if(giu(X)){if(o[0])tocca(o[0]);else if(vis($('act')))$('act').click()}if(giu(T))tocca(o[1]);if(giu(Q)&&vis($('bLot')))$('bLot').click();if(giu(L2)&&vis($('bArm'))){$('bArm').click();if(AZ.k==='spari'){mir=1;premi('mira',1)}}if(giu(O))dispatchEvent(new KeyboardEvent('keydown',{key:'f'}))}
+   if(giu(L3)&&!(m&&m[L3]))$('bRun').click();if(giu(L1)&&!(m&&m[L1])&&Ruota.apri){Ruota.apri();ruo=now}}
+  if(giu(DX)&&resa())tocca(resa());if(giu(SU)&&!G.start)UI.phone(!UI.phoneOpen());if(giu(TP)||giu(SH))GMap.show(true);fine()};
+ P.prova=o=>{fk=o;leggi()};
+ const giro=()=>{requestAnimationFrame(giro);try{leggi()}catch(e){if(!gg++)console.error('controller',e)}};requestAnimationFrame(giro);
+ return P})();

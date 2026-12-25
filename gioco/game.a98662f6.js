@@ -110,7 +110,7 @@ function moveTraffic(dt){TT+=dt;const N=[],mv=!hAt||Math.hypot(hAt[0]-G.x,hAt[1]
 // ---- guida: sterzo dolce, corsia assistita, frenata automatica, autopilota
 const DRV={l:0,r:0,g:0,b:0,auto:false,st:0,free:0,stuck:0};
 const laneOf=(W,lat)=>W<8?W*.33:3.6+3.7*clamp(Math.round((Math.abs(lat)-3.6)/3.7),0,Math.max(0,Math.floor((W-4)/3.7)-1));
-function drive(dt){const kl=DRV.l||G.keys.a?1:0,kr=DRV.r||G.keys.d?1:0,gs=DRV.g||G.keys.w?1:0,bk=DRV.b||G.keys.s?1:0;if(DRV.auto&&(kl||kr||bk)){DRV.auto=false;UI.toast('Guidi tu');UI.hud()}
+function drive(dt){const kl=G.keys.a?1:+DRV.l,kr=G.keys.d?1:+DRV.r,gs=G.keys.w?1:+DRV.g,bk=G.keys.s?1:+DRV.b;if(DRV.auto&&(kl||kr||bk)){DRV.auto=false;UI.toast('Guidi tu');UI.hud()}
  if(Guida.sim){Guida.sim(dt,kl-kr,gs-bk);G.x=car.x;G.y=car.y;G.z=car.z;G.a=car.a;return}const v=car.v,av=Math.abs(v),st=kl-kr;DRV.st+=clamp(st-DRV.st,-dt*(st?2.6:6),dt*(st?2.6:6));if(st)DRV.free=0;else DRV.free+=dt;const rd=Street.road(car.x,car.y,14,car.a),W=rd?rd.W:0,on=rd&&rd.d<W+1;let mx=Guida.lim(!on?11:W>=8?33:15.5),th=Guida.gas(gs-bk,dt),yr=0;
  // manuale: a ogni tocco la macchina gira poco, meno quando va forte
  const lim=Math.min(.80,3.1/Math.max(av,3.2))*Officina.gr()*Math.min(1,av/2.6)*Math.sign(v||1);yr=DRV.st*lim;let auto=0;
