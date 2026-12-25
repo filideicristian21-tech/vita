@@ -67,6 +67,7 @@ class Filo extends EventEmitter {
 }
 setInterval(() => { const o = Date.now(); for (const [k, f] of fili) if (o - f.t > 12000 || f.readyState !== 1 && !f.q.length) { f.close(); fili.delete(k); } }, 3000).unref();
 const posta = async (req, res) => {
+  try { ctx = globalThis[Symbol.for('@vercel/request-context')]?.get?.() || ctx; } catch {}
   const fine = (c, o) => { res.statusCode = c; res.end(JSON.stringify(o)); };
   if (!nostro(req)) return fine(403, { errore: 'origine' });
   let b = req.body; if (b === undefined || b === null || typeof b !== 'object') { let t = ''; if (typeof b === 'string') t = b; else for await (const p of req) { t += p; if (t.length > 8192) return fine(413, {}); } try { b = JSON.parse(t); } catch { return fine(400, {}); } }
@@ -77,7 +78,7 @@ const posta = async (req, res) => {
   const q = f.q.splice(0); fine(200, { k, x: f.readyState !== 1, q: q.map(s => JSON.parse(s)) });
 };
 
-const server = http.createServer((req, res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json'); if (req.method === 'POST') return posta(req, res).catch(() => { try { res.statusCode = 500; res.end('{}'); } catch {} }); res.end(JSON.stringify({ ok: true })); });
+const server = http.createServer((req, res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json'); if (req.method === 'POST') return posta(req, res).catch(() => { try { res.statusCode = 500; res.end('{}'); } catch {} }); try { ctx = globalThis[Symbol.for('@vercel/request-context')]?.get?.() || ctx; } catch {} res.end(JSON.stringify({ ok: true, istanza: IO, ponte: !!cache() })); });
 const wss = new WebSocketServer({ server, maxPayload: 2048, verifyClient: ({ req }) => nostro(req) && entrabile(req) });
 
 function collega(ws) {
@@ -100,7 +101,7 @@ function collega(ws) {
       const id = /^[a-z0-9]{8}$/.test(m.i || '') ? m.i : randomBytes(4).toString('hex');
       if (!s.G.has(id) && vivi(s).length >= MAX) { manda(ws, { t: 'no', x: `La stanza è piena: massimo ${MAX} giocatori` }); return ws.close(); }
       const old = s.G.get(id); p = { id, ws, n: pulito(testo(m.n, 16)) || 'Amico', l: aspetto(m.l), d: old?.d || null, nu: 0 }; s.G.set(id, p); if (old) old.ws.close(4000, 'altrove');
-      manda(ws, { t: 'w', i: id, c: cod, o: num(m.o, 0, 1440), p: vivi(s).filter(q => q.i !== id), h: s.h ? (s.h.o + (ora - s.h.t) / 1000) % 1440 : null }); if (s.h === undefined) s.h = { o: num(m.o, 0, 1440), t: ora };
+      manda(ws, { t: 'w', i: id, c: cod, z: IO, o: num(m.o, 0, 1440), p: vivi(s).filter(q => q.i !== id), h: s.h ? (s.h.o + (ora - s.h.t) / 1000) % 1440 : null }); if (s.h === undefined) s.h = { o: num(m.o, 0, 1440), t: ora };
       evento(s, { t: 'j', p: scheda(p) }, id); ponte(cod, s); return;
     }
     if (!p) return;
