@@ -93,11 +93,14 @@ function collega(ws) {
       clearTimeout(attesa);
       const nuova = !m.c; cod = nuova ? codice() : testo(m.c, 6).toUpperCase(); if (!/^[A-Z2-9]{6}$/.test(cod)) { manda(ws, { t: 'no', x: 'Codice non valido' }); return ws.close(); }
       s = stanze.get(cod);
-      if (!s && !nuova && !m.r) { const ind = (await leggi('vita:' + cod)) || {}; if (!Object.keys(ind).some(i => ora - ind[i] < 15000)) { manda(ws, { t: 'no', x: 'Stanza non trovata: controlla il codice, oppure chiedi al tuo amico di riaprirla' }); return ws.close(); } }
+      /* gli amici vanno messi sulla stessa istanza: se la stanza e altrove il gioco riprova qualche volta, poi si usa il ponte */
+      if (!s && !nuova) { const ind = (await leggi('vita:' + cod)) || {}, c_e = Object.keys(ind).some(i => i !== IO && ora - ind[i] < 9000);
+        if (c_e && num(m.u, 0, 99) < 8) { manda(ws, { t: 'alt', c: cod }); return ws.close(); }
+        if (!m.r && !Object.keys(ind).some(i => ora - ind[i] < 15000)) { manda(ws, { t: 'no', x: 'Stanza non trovata: controlla il codice, oppure chiedi al tuo amico di riaprirla' }); return ws.close(); } }
       s = stanze.get(cod);
       if (!s) { const S = s = { G: new Map(), rem: new Map(), msg: [] }; stanze.set(cod, S); const C = cod;
         S.tk = setInterval(() => { const l = []; for (const q of S.G.values()) if (q.nu) { q.nu = 0; l.push([q.id, ...q.d]); } if (l.length) for (const q of S.G.values()) { const x = l.filter(v => v[0] !== q.id); if (x.length) manda(q.ws, { t: 's', l: x }); } }, 110);
-        S.pt = setInterval(() => { S.np = (S.np || 0) + 1; if (S.altri || S.np % 5 === 1) ponte(C, S); }, 600); await ponte(C, S); }
+        S.pt = setInterval(() => { S.np = (S.np || 0) + 1; if (S.altri || S.np % 8 === 1) ponte(C, S); }, 380); await ponte(C, S); }
       const id = /^[a-z0-9]{8}$/.test(m.i || '') ? m.i : randomBytes(4).toString('hex');
       if (!s.G.has(id) && vivi(s).length >= MAX) { manda(ws, { t: 'no', x: `La stanza è piena: massimo ${MAX} giocatori` }); return ws.close(); }
       const old = s.G.get(id); p = { id, ws, n: pulito(testo(m.n, 16)) || 'Amico', l: aspetto(m.l), d: old?.d || null, nu: 0 }; s.G.set(id, p); if (old) old.ws.close(4000, 'altrove');
