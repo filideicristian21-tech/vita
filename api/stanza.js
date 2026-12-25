@@ -55,7 +55,7 @@ const nostro = req => { let h = ''; try { h = new URL(req.headers.origin).host; 
 const entrabile = req => {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x', ora = Date.now(), v = (prove.get(ip) || []).filter(t => ora - t < 60000);
   v.push(ora); prove.set(ip, v); if (prove.size > 500) prove.delete(prove.keys().next().value);
-  return v.length <= 25;
+  return v.length <= 70;
 };
 // ---- riserva: se la rete blocca i WebSocket, il gioco chiede le novita con richieste normali
 const fili = new Map();
