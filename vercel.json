@@ -4,6 +4,9 @@
   "api/chat.js": {
    "maxDuration": 30
   },
+  "api/diario.js": {
+   "maxDuration": 10
+  },
   "api/stanza.js": {
    "maxDuration": 300
   }
