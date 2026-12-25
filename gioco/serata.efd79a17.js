@@ -80,7 +80,7 @@ const Serata=(()=>{const S={bt:0,en:0,bpm:118},X=X6,PI=Math.PI,TA=PI*2,R=Math.ra
  // ---- battito
  X.H.step.push(dt=>{const q=G.inn&&G.inn.k==='i_disco';if(!q){if(on)chiudi();return}if(!on||s!==G.inn){if(on)chiudi();apri()}
   const a=Snd.bt?Snd.bt():null,v=S.bt+dt*S.bpm/60;S.bt=a===null?v:Math.abs(a-v)>.5?a:v+(a-v)*Math.min(1,dt*6);if(a!==null&&a<0)S.bt=Math.max(0,S.bt);const b=S.bt;
-  if(esp>0)esp-=dt;for(let i=0;i<6;i++)mira(i,dt,b);const p=w(...PA);dis.B[0]=p[0];dis.B[1]=p[1];dis.B[2]=p[2];dis.B[3]=sf?.5:.9;dis.bt=b%4096;dis.en=S.en;Snd.serLiv&&Snd.serLiv(sf?S.en:show?.85:.55);
+  if(esp>0)esp-=dt;for(let i=0;i<6;i++)mira(i,dt,b);const p=w(...PA);dis.B[0]=p[0];dis.B[1]=p[1];dis.B[2]=p[2];dis.B[3]=sf?.5:.9;dis.bt=b%4096;dis.en=S.en;Snd.serLiv&&!S.canto&&Snd.serLiv(sf?S.en:show?.85:.55);
   if((fu-=dt)<0){fu=G.q<.62?1.1:.55;fumo()}ballo(dt,b);for(const p of P.fo)if(p.gt>0&&(p.gt-=dt)<=0){p.ge=p.g1;p.g1=null}
   if(show)passoShow(dt);else if(sf){sf.ddt=dt;passoSfida(dt)}});
- S.prova=()=>sf;return S})();
+ S.salta=t=>on&&salta(t);S.coriandoli=n=>on&&coriandoli(n);S.prova=()=>sf;return S})();
