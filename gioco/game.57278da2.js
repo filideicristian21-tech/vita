@@ -30,10 +30,12 @@ function cast(o,d,L){let m=L;for(const s of near()){const[a,b]=L2(s,o[0],o[1]),d
 function light(x,y){for(const s of near()){const[a,b]=L2(s,x,y);if(s.inn&&(s.k==='i_disco'||s.k==='i_cinema'))return[.10,.75,1];if(s.inn)return[lerp(.24,s.z>1?.72:.60,smooth(s.box[1],s.box[3],b)),1.15,1];if(s.k==='casa'&&Math.abs(a)<9.2&&b>-4.2&&b<4)return[lerp(.14,.52,smooth(-4,3.6,b)),1.15,1];if(s.k==='casa'&&Math.abs(a)<10&&b>=4&&b<6.9)return[.78,.55,.3];if(s.k==='aero'&&Math.abs(a)<32&&b>-7.4&&b<22)return[lerp(.46,.10,smooth(-7,4,b))+(b>9?.05:0),1.0,b>9?1:lerp(.55,.95,smooth(-6,2,b))];if(s.k==='hotel'){if(b>13.2&&a>-8.6)return[.62,.7,.35];if(Math.abs(a)<27&&Math.abs(b)<22)return[1,.1,0];continue}if(s.k==='aero')continue;if(s.k!=='casa'){if(a>-7&&a<1&&b>-13&&b<-5.6)return[lerp(.45,.8,smooth(-13,-6,b)),1.2,.7];if(s.k==='centro'&&a>8&&a<18&&b>-14&&b<-8)return[lerp(.45,.75,smooth(-14,-8,b)),1.5,.8];if(Math.abs(a)<27&&Math.abs(b)<21){let m=0;for(const l of s.lamps)if(l[3]>4)m+=.5*l[3]/(9+(l[0]-a)**2+(l[1]-b)**2);return[1,Math.min(1,m),0]}}}return[1,.12*0+.10,0]}
 // ---- pose
 function basePose(p,dt){const t=G.time+p.seed*7,b={},o={b,up:0};const br=Math.sin(t*1.5)*.012;const k=p.pose;b[2]=[br,0,0];b[3]=[.05,0,0];
- const arms=(s,f,l,e,h=0)=>{const i=s>0?5:9;b[i]=[f,-s*l,0];b[i+1]=[e,0,0];b[i+2]=[h,0,0];b[i+3]=[.12,s*-.05,0]};arms(1,-.02,-.015,.03+.05*Math.sin(p.seed));arms(-1,-.03,-.015,.05);
- if(k==='walk')Gait.upper(p,b,arms,t);
- else if(k==='idle'||k==='talk'||k==='phone'||k==='selfie'||k==='drink'||k==='cook'||k==='shower'){Gait.idle(p,b,k==='idle'?arms:arms,t,dt,p===me||k!=='idle');
+ const arms=(s,f,l,e,h=0)=>{const i=s>0?5:9;b[i]=[f,-s*l,0];b[i+1]=[e,0,0];b[i+2]=[h,0,0];b[i+3]=[.12,s*-.05,0]};arms(1,-.02,-.015,.03+.05*Math.sin(p.seed));arms(-1,-.03,-.015,.05);/* polsi dietro la schiena */const polsi=()=>{for(const s of[1,-1]){const i=s>0?5:9;b[i]=[-.52,s*.02,s*.55];b[i+1]=[.62,0,s*.75];b[i+2]=[0,0,0]}};
+ if(k==='walk'){Gait.upper(p,b,arms,t);if(p.cuf)polsi()}
+ else if(k==='idle'||k==='mani'||k==='man2'||k==='talk'||k==='phone'||k==='selfie'||k==='drink'||k==='cook'||k==='shower'){Gait.idle(p,b,k==='idle'?arms:arms,t,dt,p===me||k!=='idle');
   if(k!=='idle'){arms(1,-.06,-.02,.10);arms(-1,-.06,-.02,.12);b[8]=[.46,0,0];b[12]=[.5,0,0]}
+  if(k==='mani'){arms(1,2.55+.03*Math.sin(t*2),.30,.55);arms(-1,2.50+.03*Math.cos(t*2),.30,.60)}
+  if(k==='man2'||p.cuf)polsi();
   if(k==='talk')Gait.talk(p,b,arms,t);
   if(k==='phone'){b[9]=[.62,.02,.18];b[10]=[1.62,0,.25];b[11]=[.1,0,0];b[12]=[.55,0,0];b[24]=[.5,0,0];b[3]=[-.14,0,0];b[4]=[-.24,0,-.04]}
   if(k==='selfie'){b[9]=[1.42,.12,-.12];b[10]=[.16,0,.2];b[12]=[.5,0,0];b[4]=[.03,.05,-.06]}
