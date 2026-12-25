@@ -1,8 +1,8 @@
 // Persone vere: corpi e volti dalla libreria Microsoft Rocketbox (licenza MIT), sullo scheletro del gioco
 const AVS={
-vs:COMMON+`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in uint m;layout(location=3)in vec2 t;layout(location=4)in vec4 i;layout(location=5)in vec4 k;uniform mat4 uB[32];uniform mat4 uM;out vec3 w,N,P;out vec2 uv;flat out int mt;out float hd;
-void main(){vec3 b=p*2.4-vec3(1.2,1.2,.1);mat4 S=uB[int(i.x)]*k.x+uB[int(i.y)]*k.y+uB[int(i.z)]*k.z+uB[int(i.w)]*k.w;mat4 A=uM*S;w=(A*vec4(b,1.)).xyz;N=mat3(A)*n;P=b;uv=t;mt=int(m);hd=0.;for(int j=0;j<4;j++)if(i[j]>=25.||i[j]==4.)hd+=k[j];gl_Position=uVP*vec4(w,1.);}`,
-fs:COMMON+SHADOW+`in vec3 w,N,P;in vec2 uv;flat in int mt;in float hd;uniform mediump sampler2DArray uCT,uNT;uniform vec4 uIn,uTn,uKt,uPe,uPh,uPz;uniform vec3 uPc;uniform vec4 uEz;uniform vec2 uWs;uniform vec3 uHc;out vec4 o;
+vs:COMMON+`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in uint m;layout(location=3)in vec2 t;layout(location=4)in vec4 i;layout(location=5)in vec4 k;uniform mat4 uB[32];uniform mat4 uM;out vec3 w,N,P;out vec2 uv;flat out int mt;out float hd,zl;
+void main(){vec3 b=p*2.4-vec3(1.2,1.2,.1);mat4 S=uB[int(i.x)]*k.x+uB[int(i.y)]*k.y+uB[int(i.z)]*k.z+uB[int(i.w)]*k.w;mat4 A=uM*S;w=(A*vec4(b,1.)).xyz;N=mat3(A)*n;P=b;uv=t;mt=int(m);hd=0.;zl=0.;for(int j=0;j<4;j++){if(i[j]>=25.||i[j]==4.)hd+=k[j];else if(i[j]>=5.)zl+=k[j];}gl_Position=uVP*vec4(w,1.);}`,
+fs:COMMON+SHADOW+`in vec3 w,N,P;in vec2 uv;flat in int mt;in float hd,zl;uniform vec4 uZo;uniform vec3 uZz;uniform mediump sampler2DArray uCT,uNT;uniform vec4 uIn,uTn,uKt,uPe,uPh,uPz;uniform vec3 uPc;uniform vec4 uEz;uniform vec2 uWs;uniform vec3 uHc;out vec4 o;
 /* numero sulla schiena, a quadretti */
 float cifra(vec2 p,int n){if(p.x<0.||p.y<0.||p.x>=1.||p.y>=1.)return 0.;int gx=int(p.x*3.),gy=4-int(p.y*5.);int b=n==0?31599:n==1?11415:n==2?29671:n==3?29647:n==4?23497:n==5?31183:n==6?31215:n==7?29257:n==8?31727:31695;return float((b>>(14-(gy*3+gx)))&1);}
 float bump(vec3 p){return n3(p*1900.)*.6+n3(p*850.)*.4;}
@@ -28,7 +28,8 @@ void main(){float L=mt==3?1.:float(mt);vec4 t=texture(uCT,vec3(uv,L));if(mt==2){
  if(hw>.2){vec3 Tt=normalize(vec3(0,0,-1)+n*n.z+vec3(.25,.15,0.)*(n3(P*60.)-.5));vec3 H=normalize(uSun+v);float th=dot(Tt,H);col+=sun*(c*1.6+.02)*pow(sqrt(max(1.-th*th,0.)),26.)*.30*hw*smoothstep(-.2,.4,nl);}
  vec3 rf=reflect(-v,n);float F=f0+(1.-f0)*pow(1.-nv,5.)*(1.-r*.8);col+=envL(rf,1.+r*6.)*F*uIn.x*ao*(1.-r*.55)*mix(.8,.10,hw)+lampL*F*.7*ao*(1.-.92*hw);col+=lampL*ggx(n,v,normalize(vec3(.35,.2,.9)),r,f0)*.9*(1.-.85*hw);
  col+=c*sheen*pow(1.-nv,3.)*(amb+lampL*.5+sun*.3);
- if(uDis>0.)col+=c*disco(w,n)*mix(.55,1.,ao);o=vec4(fin(uw(col,w,uIn.z),w),mt==2?clamp(t.a,0.,1.):1.);}`.replace('textureQueryLodX','.5*log2(max(dot(dFdx(uv),dFdx(uv)),dot(dFdy(uv),dFdy(uv)))*1048576.)'),
+ if(uDis>0.)col+=c*disco(w,n)*mix(.55,1.,ao);if(uZz.y>0.){/* Focus: rosso un colpo, giallo due o tre */float zc=hd>.5||mt>0?uZo.x:zl>.5?uZo.w:P.z>uZz.x?uZo.y:uZo.z;vec3 zk=zc<1.5?vec3(1.,.035,.02):zc<2.5?vec3(1.,.62,.02):vec3(.35,.55,.75);float fr=pow(1.-abs(dot(n0,v)),1.6);float lm=clamp(dot(col,vec3(.3,.5,.2))*1.6,0.,1.);col=mix(col,zk*(.16+.42*lm+1.25*fr)*(.88+.12*sin(P.z*210.-uTime*9.)),uZz.y*(.86+.10*fr));}
+ o=vec4(fin(uw(col,w,uIn.z),w),mt==2?clamp(t.a,0.,1.):1.);}`.replace('textureQueryLodX','.5*log2(max(dot(dFdx(uv),dFdx(uv)),dot(dFdy(uv),dFdy(uv)))*1048576.)'),
 df:`#version 300 es
 precision mediump float;precision mediump sampler2DArray;in vec2 uv;flat in int mt;uniform sampler2DArray uCT;void main(){if(mt==2&&texture(uCT,vec3(uv,2.)).a<.45)discard;}`};
 const AV=(()=>{const A={list:{},raw:{}},want=[];let gl,busy=0,hdq={};

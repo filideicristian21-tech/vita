@@ -57,7 +57,9 @@ vec3 tone(vec3 c){if(uProbe>.5){c=max(c,0.)*uExp*.5;return sqrt(c/(1.+c));}c=max
 vec3 uw(vec3 c,vec3 w,float wl){float d=wl-w.z;if(d<=0.)return c*(.76+.24*smoothstep(0.,.03,-d));vec2 p=w.xy+uEye.xy;float k=1.-abs(ns(p*5.+uTime*vec2(.7,.5))-ns(p*6.3-uTime*vec2(.5,.8)))*2.2;c*=1.+.55*pow(max(k,0.),5.)*max(uSun.z,0.)*exp(-d*1.2);vec3 dp=vec3(.012,.115,.135)*(uAmb*1.1+uSunC*max(uSun.z,0.)*.75);return mix(dp,c*vec3(.50,.86,.92),exp(-d*1.9));}
 float mist(float z1,float d){float H=42.,z0=max(uEye.z,0.),dz=z1-z0;float a=exp(-z0/H),b=exp(-max(z1,0.)/H);float k=abs(dz)<.5?a:(a-b)*H/dz;return uMistK*d*k;}
 vec3 mistC(vec3 r){return uFogC*1.05+uSunC*.22*pow(max(dot(r,uSun),0.),6.)+uNight*vec3(.10,.065,.035)*(1.-uDust);}
-vec3 fin(vec3 c,vec3 w){float d=length(w);if(uMistK>0.&&d>.5){float m=1.-exp(-mist(w.z+uEye.z,d));if(d<=40.)return tone(mix(c,mistC(w/d),m));c=mix(c,mistC(w/d),m);}if(d>40.){vec3 r=w/d;float f=1.-exp(-pow(d*uFog,1.25));vec3 fc=mix(uFogC,sky(normalize(vec3(r.xy,max(r.z,0.)+.02))),.65);c=mix(c,fc,f);}return tone(c);}
+/* fascio della torcia: rischiara quello che incontra */
+vec3 torcia(vec3 c,vec3 w){vec3 t=w-dl_[0].xyz;float l=length(t),k=dot(t/max(l,.01),dd_[0].xyz),b=smoothstep(.885,.975,k)*(.72+.28*smoothstep(.985,.997,k))+.10*smoothstep(.55,.9,k);b*=ds_.w/(1.+.045*l*l)*smoothstep(.15,.6,l);return c+(c*vec3(1.06,1.,.88)/(1.+9.*dot(c,vec3(.33)))+vec3(.0025,.0023,.0019))*b*(1.+1.2*uNight)*7.;}
+vec3 fin(vec3 c,vec3 w){float d=length(w);if(ds_.w>0.&&uDis<=0.)c=torcia(c,w);if(uMistK>0.&&d>.5){float m=1.-exp(-mist(w.z+uEye.z,d));if(d<=40.)return tone(mix(c,mistC(w/d),m));c=mix(c,mistC(w/d),m);}if(d>40.){vec3 r=w/d;float f=1.-exp(-pow(d*uFog,1.25));vec3 fc=mix(uFogC,sky(normalize(vec3(r.xy,max(r.z,0.)+.02))),.65);c=mix(c,fc,f);}return tone(c);}
 // suolo bagnato: piu scuro, pozzanghere, cerchi delle gocce, citta riflessa
 vec3 envP(vec3 w,vec3 r,float l,float T){return envL(normalize(w+r*T),l);}
 float pudd(vec2 p){return smoothstep(.50,.66,ns(p*.19+4.)*.62+ns(p*.71)*.30+ns(p*2.9)*.08)*smoothstep(.15,.75,uWet);}

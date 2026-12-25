@@ -20,9 +20,9 @@ const Mosse=(()=>{const M={ok:false},W=103;let Q=null;
  const flex=(q,c)=>{if(c<=.01)return;for(const i of[13,17]){q[i]=mu(RX(1.02*c),q[i]);q[i+1]=mu(RX(-1.72*c),q[i+1]);q[i+2]=mu(RX(.70*c),q[i+2])}q[0]=mu(RX(-.22*c),q[0]);q[1]=mu(RX(-.12*c),q[1])};M.flex=flex;
  /* braccia con l'arma: puntano dove guarda il busto */
  const armi=(p,q)=>{const a=p.av||p.sx,w=p.arma,r=p.rec||0,k=clamp(p.mk===undefined?1:p.mk,0,1),low=1-k,rl=p.rl||0;let R,L;const f=a[0]==='f'?-.012:0;
-  if(w==='mitra'){R=Swim.reach(a,1,[.120,.235-.035*r-.02*low,1.335-.13*low+f],[.75,-.25,-.75],[-1,.0,-.25],1.40,-.05);L=Swim.reach(a,-1,[.030,.505-.035*r-.12*low,1.352-.20*low+f],[-.62,.05,-.90],[.35,.25,.95],.85,0)}
+  if(Spari.lunga(w)){R=Swim.reach(a,1,[.120,.235-.035*r-.02*low,1.335-.13*low+f],[.75,-.25,-.75],[-1,.0,-.25],1.40,-.05);L=Swim.reach(a,-1,[.030,.505-.035*r-.12*low,1.352-.20*low+f],[-.62,.05,-.90],[.35,.25,.95],.85,0)}
   else{R=Swim.reach(a,1,[.066,.500-.055*r-.24*low,1.440+.035*r-.30*low+f],[.70,-.20,-.70],[-1,.05,-.10],1.42,.02+.25*r);L=Swim.reach(a,-1,[-.030,.462-.055*r-.24*low,1.396+.035*r-.30*low+f],[-.75,-.10,-.75],[.88,.42,.25],1.35,.05)}
-  if(rl>0){const u=Math.sin(rl*Math.PI),z=[lerp(-.02,-.14,u),lerp(w==='mitra'?.40:.46,.20,u),lerp(1.40,1.02,u)];L=Swim.reach(a,-1,z,[-.8,-.2,-.5],[.8,.1,.4],.9,0)}
+  if(rl>0){const u=Math.sin(rl*Math.PI),z=[lerp(-.02,-.14,u),lerp(Spari.lunga(w)?.40:.46,.20,u),lerp(1.40,1.02,u)];L=Swim.reach(a,-1,z,[-.8,-.2,-.5],[.8,.1,.4],.9,0)}
   for(let i=0;i<4;i++){q[5+i]=R[i];q[9+i]=L[i]}q[21]=RY(-.35);q[22]=RY(.35);q[23]=RX(1.25);q[24]=RX(1.35)};
  /* posa richiesta: 'clip' mossa registrata, 'lot' guardia, 'mira' arma in pugno, 'tuf' tuffo */
  M.get=(p,dt)=>{if(!M.ok||!Moca.ok)return null;const k=p.pose,lg=leg(p);let r;
@@ -31,7 +31,7 @@ const Mosse=(()=>{const M={ok:false},W=103;let Q=null;
   else if(k==='tuf')r=Tuffi.pose(p,dt);
   else if(k==='giu'){/* accovacciato con le mani sulla testa */const q={},a=p.av||p.sx,sh=.02*Math.sin(G.time*9+p.seed);for(let i=0;i<25;i++)q[i]=TH;q[0]=RX(-.60);q[1]=RX(-.34);q[2]=RX(-.30+sh);q[3]=RX(-.30);q[4]=RX(-.38);for(const s of[1,-1]){const i=s>0?13:17;q[i]=mu(RY(-s*.12),RX(s>0?2.10:1.95));q[i+1]=RX(s>0?-2.30:-2.35);q[i+2]=RX(.50);const A=Swim.reach(a,s,[s*.085,.045,1.735],[s*.95,.30,.10],[-s*.35,-.25,-1],.55,0),j=s>0?5:9;for(let n=0;n<4;n++)q[j+n]=A[n]}r={q,sx:0,z:.45,gnd:1,mo:1}}
   else{const w=legs(p,dt),q=w.q;if(k==='lot'){toQ(guard(G.time+p.seed),q,UP);pugno(q);flex(q,.20+(p.par||0)*.22);if(p.par>.01){const a=p.av||p.sx,u=p.par,R=Swim.reach(a,1,[.10,.20,1.60],[.9,.25,-.5],[-.3,-1,.1],1.1,0),L=Swim.reach(a,-1,[-.09,.23,1.58],[-.9,.25,-.5],[.3,-1,.1],1.1,0);for(let i=0;i<3;i++){q[5+i]=Swim.mix(q[5+i],R[i],u);q[9+i]=Swim.mix(q[9+i],L[i],u)}q[2]=mu(RX(-.16*u),q[2]);q[4]=mu(RX(-.18*u),q[4])}if(p.gra){p.gra(q)}}
-   else{const pt=clamp(p.pit||0,-.8,.8),c=p.acq||0;flex(q,c);const tw=.22*(p.arma==='mitra'?1:.4);q[1]=mu(RX(pt*.45+.20*c-.05),mu(RZ(tw*.5),q[1]));q[2]=mu(RX(pt*.55+.12*c),mu(RZ(tw*.5),q[2]));q[3]=mu(RZ(-tw*.6),RX(-.02));q[4]=mu(RZ(-tw*.4),RX(-.10+.03*Math.sin(G.time)));armi(p,q)}
+   else{const pt=clamp(p.pit||0,-.8,.8),c=p.acq||0;flex(q,c);const tw=.22*(Spari.lunga(p.arma)?1:.4);q[1]=mu(RX(pt*.45+.20*c-.05),mu(RZ(tw*.5),q[1]));q[2]=mu(RX(pt*.55+.12*c),mu(RZ(tw*.5),q[2]));q[3]=mu(RZ(-tw*.6),RX(-.02));q[4]=mu(RZ(-tw*.4),RX(-.10+.03*Math.sin(G.time)));armi(p,q)}
    r={q,sx:w.sx,z:w.z,gnd:w.gnd===undefined?1:Math.max(w.gnd,(p.acq||0)>.2?1:w.gnd),mo:1}}
   return r};
  /* contraccolpi: il corpo assorbe e torna, come una molla */
