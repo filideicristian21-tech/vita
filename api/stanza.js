@@ -1,6 +1,7 @@
 // Stanze private per giocare con gli amici: si entra solo con un codice. Nessun dato viene salvato: tutto resta in memoria finche la stanza e aperta.
 import http from 'node:http';
 import { randomBytes } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import { WebSocketServer } from 'ws';
 
 const MAX = 6, ALF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', IO = randomBytes(4).toString('hex');
@@ -49,17 +50,37 @@ const ponte = async (c, s) => {
 };
 const evento = (s, x, tranne) => { tutti(s, x, tranne); s.msg.push({ k: IO + (s.km = (s.km || 0) + 1), o: Date.now(), x }); if (s.msg.length > 20) s.msg.shift(); };
 
-const server = http.createServer((req, res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ ok: true })); });
-const wss = new WebSocketServer({ server, maxPayload: 2048, verifyClient: ({ req }) => {
-  // accetta solo connessioni che partono dal gioco stesso
-  let h = ''; try { h = new URL(req.headers.origin).host; } catch {}
-  if (!h || h !== (req.headers['x-forwarded-host'] || req.headers.host)) return false;
+// accetta solo connessioni che partono dal gioco stesso
+const nostro = req => { let h = ''; try { h = new URL(req.headers.origin).host; } catch {} return !!h && h === (req.headers['x-forwarded-host'] || req.headers.host); };
+const entrabile = req => {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x', ora = Date.now(), v = (prove.get(ip) || []).filter(t => ora - t < 60000);
   v.push(ora); prove.set(ip, v); if (prove.size > 500) prove.delete(prove.keys().next().value);
   return v.length <= 25;
-} });
+};
+// ---- riserva: se la rete blocca i WebSocket, il gioco chiede le novita con richieste normali
+const fili = new Map();
+class Filo extends EventEmitter {
+  constructor() { super(); this.readyState = 1; this.bufferedAmount = 0; this.q = []; this.t = Date.now(); }
+  send(s) { if (this.q.length < 200) this.q.push(s); this.emit('coda'); }
+  close() { if (this.readyState !== 1) return; this.readyState = 3; this.emit('coda'); this.emit('close'); }
+  terminate() { this.close(); }
+}
+setInterval(() => { const o = Date.now(); for (const [k, f] of fili) if (o - f.t > 12000 || f.readyState !== 1 && !f.q.length) { f.close(); fili.delete(k); } }, 3000).unref();
+const posta = async (req, res) => {
+  const fine = (c, o) => { res.statusCode = c; res.end(JSON.stringify(o)); };
+  if (!nostro(req)) return fine(403, { errore: 'origine' });
+  let b = req.body; if (b === undefined || b === null || typeof b !== 'object') { let t = ''; if (typeof b === 'string') t = b; else for await (const p of req) { t += p; if (t.length > 8192) return fine(413, {}); } try { b = JSON.parse(t); } catch { return fine(400, {}); } }
+  let k = b.k, f = fili.get(k);
+  if (!k) { if (!entrabile(req)) return fine(429, {}); k = randomBytes(12).toString('hex'); f = new Filo(); fili.set(k, f); collega(f); } else if (!f) return fine(410, {});
+  f.t = Date.now(); for (const m of Array.isArray(b.m) ? b.m.slice(0, 12) : []) f.emit('message', JSON.stringify(m).slice(0, 2048));
+  if (b.v) f.close(); else if (!f.q.length) await new Promise(r => { const g = () => { clearTimeout(c); f.off('coda', g); r(); }, c = setTimeout(g, b.k ? 220 : 4000); f.on('coda', g); });
+  const q = f.q.splice(0); fine(200, { k, x: f.readyState !== 1, q: q.map(s => JSON.parse(s)) });
+};
 
-wss.on('connection', ws => {
+const server = http.createServer((req, res) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json'); if (req.method === 'POST') return posta(req, res).catch(() => { try { res.statusCode = 500; res.end('{}'); } catch {} }); res.end(JSON.stringify({ ok: true })); });
+const wss = new WebSocketServer({ server, maxPayload: 2048, verifyClient: ({ req }) => nostro(req) && entrabile(req) });
+
+function collega(ws) {
   try { ctx = globalThis[Symbol.for('@vercel/request-context')]?.get?.() || ctx; } catch {}
   let s = null, p = null, cod = '', bolli = 40, ult = Date.now(); const cuore = setInterval(() => { if (Date.now() - ult > 45000) ws.terminate(); }, 15000);
   const fuori = () => { clearInterval(cuore); if (!p) return; const q = p; p = null; if (s.G.get(q.id) === q) { s.G.delete(q.id); evento(s, { t: 'l', i: q.id }); if (!s.G.size) { clearInterval(s.tk); clearInterval(s.pt); stanze.delete(cod); } } };
@@ -90,6 +111,7 @@ wss.on('connection', ws => {
     else if (m.t === 'p') manda(ws, { t: 'p' });
   });
   ws.on('close', fuori); ws.on('error', fuori);
-});
+}
+wss.on('connection', collega);
 export default server;
 if (process.env.PROVA_LOCALE) server.listen(+process.env.PROVA_LOCALE);
