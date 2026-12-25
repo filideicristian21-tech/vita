@@ -42,7 +42,7 @@ const Legge=(()=>{const L={},X=X6,PI=Math.PI,R=Math.random,H=Math.hypot,cl=(v,a,
   Q.lim=12+5*st;if(Q.vista&&(dm>88||G.inn))Q.perso+=dt*(G.inn?.7:1);else if(dm<70)Q.perso=0;
   /* dentro un locale: se ti hanno visto entrare, arrivano */if(G.inn){if(!Q.en)Q.en={t:0,v:Q.uv!==undefined&&G.time-Q.uv<6};Q.en.t+=dt;if(Q.en.v?Q.en.t>9:!Q.vista&&Q.en.t>20){UI.toast('La polizia è entrata: sei circondato');return arresto(0)}}else Q.en=null;
   if(Q.perso>Q.lim){pulisci();Q=null;hud();UI.toast('Li hai seminati: non sei più ricercato');add({umore:6});return}
-  /* presa */let pr=0;if(!G.fly&&!G.inn&&!G.act){if(G.mode==='walk'||G.mode==='seat')pr=Q.U.some(u=>u.ag.some(p=>H(p.x-G.x,p.y-G.y)<1.55));else if(G.mode==='car')pr=Math.abs(car.v)<1.4&&dm<9.5;else if(G.mode==='ride')pr=dm<5&&Ride.now&&Math.abs(Ride.now.v)<2.5}Q.ar=pr?Q.ar+dt:Math.max(0,Q.ar-dt*1.5);if(Q.ar>(G.mode==='car'?2:.75)){if(Q.t>34)Q.cr.fuga=1;return arresto(0)}
+  /* presa */let pr=0;if(!G.fly&&!G.inn&&!G.act){if(G.mode==='walk'||G.mode==='seat')pr=Q.U.some(u=>u.ag.some(p=>!p.out&&!p.rag&&H(p.x-G.x,p.y-G.y)<1.55));else if(G.mode==='car')pr=Math.abs(car.v)<1.4&&dm<9.5;else if(G.mode==='ride')pr=dm<5&&Ride.now&&Math.abs(Ride.now.v)<2.5}Q.ar=pr?Q.ar+dt:Math.max(0,Q.ar-dt*1.5);if(Q.ar>(G.mode==='car'?2:.75)){if(Q.t>34)Q.cr.fuga=1;return arresto(0)}
   if((sp-=dt)<0){sp=.25;hud()}};
  L.resa=()=>{if(!Q||L.film||fuori())return;arresto(1)};
  // ---- la pena
