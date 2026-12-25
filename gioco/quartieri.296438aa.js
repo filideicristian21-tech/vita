@@ -36,7 +36,7 @@ const TI=[[5560,-29880],[5760,-29700],[6060,-29560],[6260,-29620],[6700,-29600],
 const dP=(x,y)=>{let d=1e9,c=false;for(let i=0,j=TI.length-1;i<TI.length;j=i++){const[a,b]=TI[j],[p,q]=TI[i],e=p-a,f=q-b,t=clamp(((x-a)*e+(y-b)*f)/(e*e+f*f),0,1);d=Math.min(d,Math.hypot(x-a-e*t,y-b-f*t));if((b>y)!==(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c?d:-d};
 /* mappa di costa: rosso = distanza dall'acqua, blu = quanto e costruito. d: pixel RGBA di una mappa n x n, oppure del suo ritaglio che parte da ox,oy ed e largo w */
 N.rit=n=>{const S=80000,x0=Math.floor((5000/S+.5)*n),x1=Math.ceil((10000/S+.5)*n),y0=Math.floor((.5+29000/S)*n),y1=Math.ceil((.5+32300/S)*n);return[x0,y0,x1-x0,y1-y0]};
-N.costa=(n,d,ox,oy,w,h)=>{const S=80000;for(let j=0;j<h;j++)for(let k=0;k<w;k++){const x=((k+ox+.5)/n-.5)*S,y=(.5-(j+oy+.5)/n)*S,e=dP(x,y),v=clamp(Math.round(128+e/400*127),0,255),o=(j*w+k)*4;if(v>d[o]){d[o]=v;if(e>15)d[o+2]=Math.max(d[o+2]>150?0:d[o+2],118);else if(d[o+2]>150)d[o+2]=0}}};
+N.costa=(n,d,ox,oy,w,h)=>{const S=80000;for(let j=0;j<h;j++)for(let k=0;k<w;k++){const x=((k+ox+.5)/n-.5)*S,y=(.5-(j+oy+.5)/n)*S,e=dP(x,y),v=clamp(Math.round(128+e/400*127),0,255),o=(j*w+k)*4;if(v>d[o]){d[o]=v;if(e>15)d[o+2]=Math.max(d[o+2]>150?0:d[o+2],100);else if(d[o+2]>150)d[o+2]=0}}};
 /* prima di costruire la citta: posizioni, lotti liberi da case, alberi e strade */
 N.prepara=(E,D)=>{for(const k in L){const s=L[k],p=ll(s[0],s[1]),o=s[8]||[0,0];p[0]+=o[0];p[1]+=o[1];s.p=p;D.lm[k]=[p[0],p[1],0]}};
 N.libera=(E,D)=>{const S=80000,q=v=>(v/65535-.5)*S,Q=v=>clamp(Math.round((v/S+.5)*65535),0,65535);
