@@ -5,6 +5,11 @@ Vita a Los Angeles usa materiali creati da altri, con licenze libere.
 - **Persone e movimenti**: Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox, licenza MIT (testo sotto). Modelli e movimenti sono stati adattati allo scheletro del gioco e alleggeriti.
 - **Mosse di lotta, golf, calcio, ballo, lavori e gesti**: CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, uso libero anche commerciale. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Adattate allo scheletro del gioco.
 - **Automobile sportiva**: "Car Concept", Khronos glTF Sample Assets, https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificata: semplificata, senza loghi, colori diversi.
+- **Auto del traffico e parcheggiate**: "Generic passenger car pack" di Comrade1280, https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificate: semplificate, colori, targhe inventate, materiali nuovi.
+- **Alberi, cespugli, siepi, erba, idranti, armadietti, panchine, cestini, tavoli, massi, teli, scatole e sacchi**: modelli scansionati di Poly Haven, https://polyhaven.com, CC0. Semplificati e ricolorati.
+- **Nuvole**: cielo fotografato "Kloofendal 48d Partly Cloudy (Pure Sky)" di Poly Haven, CC0.
+- **Palme**: "Tropical pack" di 3TD, OpenGameArt, CC0.
+- **Tombini, asfalto rovinato, gomme da masticare a terra**: ambientCG, https://ambientcg.com, CC0.
 - **Alberi e corteccia**: Babylon.js Assets, https://github.com/BabylonJS/Assets, CC BY 4.0. Modificati: scala, colori, compressione.
 - **Strade, costa, luoghi**: © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, licenza ODbL 1.0. La rete stradale del gioco è un'opera derivata: tracciati semplificati e completati, ed è contenuta nel file `data` di questo progetto, anch'esso disponibile con licenza ODbL.
 - **Edifici**: impronte e altezze di City of Santa Monica e County of Los Angeles; densità dei quartieri da US Census Bureau (blocchi censuari). Il resto è generato.
