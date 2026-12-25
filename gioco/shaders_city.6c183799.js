@@ -9,9 +9,18 @@ vec4 mapS(vec2 p,float px){vec4 r;vec2 u=vec2(p.x/uS+.5,.5-p.y/uS);r=dec(texture
  e=min(b,1.-b);w=smoothstep(0.,.03,min(e.x,e.y));if(w>0.){float L=log2(max(px/5.4,1.));r=mix(r,dec(textureLod(uB,b,L),200.),w);}return r;}
 `;
 const SEAF=`// mare: onde lunghe e corte, fondo visibile vicino a riva, schiuma
+vec2 onda(vec2 p,float f,float k,vec2 a,float v,float px){vec2 u=vec2(a.x*p.x-a.y*p.y,a.y*p.x+a.x*p.y)*f+uTime*vec2(.22,.17)*v;float n0=ns(u);vec2 d=vec2(ns(u+vec2(.35,0.))-n0,ns(u+vec2(0.,.35))-n0);return vec2(a.x*d.x+a.y*d.y,a.x*d.y-a.y*d.x)*k*smoothstep(.9,.25,f*px);}
 vec3 seaC(vec2 p,vec3 w,vec3 rd,float px,vec4 s,float off,float sh,float seen,vec2 eg,float ef,out float F){
  float day=max(uSun.z,0.);vec3 li=uAmb*1.1+uSunC*day*.75;vec3 wat=mix(vec3(.004,.05,.085),vec3(.03,.27,.29),max(sh*sh*.35+sh*.33,s.w*.5))*li;
- float am=.062/(1.+px*.12);vec2 g=vec2(0.);float f=.028,k=1.;mat2 R=mat2(.80,.60,-.60,.80);vec2 q=p;int n=px<.09?8:px<.25?5:3;for(int i=0;i<n;i++){float fk=smoothstep(.9,.25,f*px);vec2 u=q*f+uTime*vec2(.22,.17)*(1.+float(i)*.6);float n0=ns(u);vec2 d=vec2(ns(u+vec2(.35,0.))-n0,ns(u+vec2(0.,.35))-n0);for(int j=0;j<i;j++)d=d*R;g+=d*k*fk;q=R*q;f*=2.35;if(i>3)k*=.86;}
+ float am=.062/(1.+px*.12);vec2 g=vec2(0.);
+/* otto onde scritte per esteso: un ciclo dentro l'altro faceva cadere il driver Intel di Windows */
+g+=onda(p,0.028000,1.000000,vec2(1.000000,0.000000),1.000000,px);g+=onda(p,0.065800,1.000000,vec2(0.800000,0.600000),1.600000,px);g+=onda(p,0.154630,1.000000,vec2(0.280000,0.960000),2.200000,px);
+#ifdef LEG
+g+=onda(p,0.363380,1.000000,vec2(-0.352000,0.936000),2.800000,px);g+=onda(p,0.853944,1.000000,vec2(-0.843200,0.537600),3.400000,px);
+#else
+if(px<.25){g+=onda(p,0.363380,1.000000,vec2(-0.352000,0.936000),2.800000,px);g+=onda(p,0.853944,1.000000,vec2(-0.843200,0.537600),3.400000,px);}if(px<.09){g+=onda(p,2.006769,0.860000,vec2(-0.997120,-0.075840),4.000000,px);g+=onda(p,4.715907,0.739600,vec2(-0.752192,-0.658944),4.600000,px);g+=onda(p,11.082381,0.636056,vec2(-0.206387,-0.978470),5.200000,px);}
+#endif
+
  g+=eg;vec3 nn=normalize(vec3(-g*am*2.6,1.));vec3 r=reflect(rd,nn);r.z=abs(r.z);F=.02+.98*pow(1.-max(dot(-rd,nn),0.),5.);
  // fondo sabbioso che si vede nei primi metri
  if(px<2.){float d=off*.16+.02;vec2 bp=p+rd.xy/max(-rd.z,.2)*min(d,2.)*.7+nn.xy*d*.6;vec3 bt=mix(vec3(.60,.47,.30),vec3(.72,.58,.39),ns(bp*.7))*(.9+.2*ns(bp*9.));float ca=1.-abs(ns(bp*1.7+uTime*.35)-ns(bp*2.1-uTime*.3))*2.4;bt*=.75+.9*pow(max(ca,0.),6.)*day*exp(-d*.6);bt*=exp(-d*vec3(1.7,.42,.36))*li;wat=mix(wat,bt,exp(-d*.95)*seen);}
@@ -47,7 +56,7 @@ const SH={
 sea:[COMMON+`layout(location=0)in vec3 p;uniform vec2 uC;out vec3 w;void main(){w=vec3(uC+p.xy*41.-uEye.xy,-uEye.z);gl_Position=uVP*vec4(w,1.);}`,
 COMMON+CITY+SHADOW+`in vec3 w;out vec4 o;uniform vec4 uFm[16];`+MAPF+SEAF+`
 void main(){float t=length(w),px=t*uPix/max(-w.z/t,.06);vec2 p=w.xy+uEye.xy;vec3 rd=w/t;vec4 s=mapS(p,px*.6);if(s.x>-.02)discard;float off=-s.x,sh=exp(-off/(s.w>.5?160.:70.))*smoothstep(195.,90.,off);
- vec2 eg=vec2(0.);float ef=0.;for(int i=0;i<16;i++){vec4 m=uFm[i];if(m.w<=0.)continue;vec2 d=w.xy-m.xy;float r=length(d)+1e-4,a=m.z,R=.10+a*.55;float e=exp(-pow((r-R)/(.10+a*.10),2.))*exp(-a*1.5)*m.w;eg+=d/r*sin((r-R)*26.)*e*7.;float fr=.16+.30*a;ef+=smoothstep(fr,fr*.35,r)*smoothstep(.30+a*.17,.62+a*.1,ns(p*17.+float(i)*3.7)*.6+ns(p*41.)*.4)*exp(-a*1.7)*m.w;}
+ vec2 eg=vec2(0.);float ef=0.;for(int i=0;i<16;i++){vec4 m=uFm[i];if(m.w>0.){vec2 d=w.xy-m.xy;float r=length(d)+1e-4,a=m.z,R=.10+a*.55;float e=exp(-pow((r-R)/(.10+a*.10),2.))*exp(-a*1.5)*m.w;eg+=d/r*sin((r-R)*26.)*e*7.;float fr=.16+.30*a;ef+=smoothstep(fr,fr*.35,r)*smoothstep(.30+a*.17,.62+a*.1,ns(p*17.+float(i)*3.7)*.6+ns(p*41.)*.4)*exp(-a*1.7)*m.w;}}
  float F;vec3 c=seaC(p,w,rd,px,s,off,sh,1.,eg,min(ef,1.),F);o=vec4(fin(c,w),clamp(mix(.34,1.,F*1.5)+min(ef,1.)*.7,0.,1.)*smoothstep(0.,.5,off));}`],
 drop:[COMMON+`layout(location=0)in vec4 p;layout(location=1)in float a;out float A;out vec3 w;void main(){w=p.xyz-uEye;A=a;gl_Position=uVP*vec4(w,1.);gl_PointSize=clamp(p.w*2./(length(w)*uPix),1.5,40.);}`,
 COMMON+`in float A;in vec3 w;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);if(r>1.)discard;vec3 col=vec3(.62,.72,.78)*(uAmb*1.2+uSunC*.32)+uSunC*pow(max(1.-length(c-vec2(-.3,-.4)),0.),4.)*.9;o=vec4(fin(col,w),A*(1.-r*r)*.72);}`],
