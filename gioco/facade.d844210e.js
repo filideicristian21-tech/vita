@@ -6,7 +6,7 @@ const Fac=(()=>{const F={n:0,cells:[],R:430,ok:false},S1=b=>(b*73+41)&255,S2=b=>
  const K=12;let A=null,cap=0,job=null,at=null,hk=0,buf=null;
  const rnd=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
  function*make(gx,gy,R,cap){const L=[],S=E.D.S,q=v=>(v/65535-.5)*S,raw=E.rawB,dv=new DataView(raw.buffer);let c=0;
-  for(const t of E.TB){if(Math.abs(t.x-gx)>1000+R||Math.abs(t.y-gy)>1000+R)continue;for(let i=t.s;i<t.s+t.n;i++){if(!(++c&2047))yield;const o=i*12,x=q(dv.getUint16(o,true));if(x-gx>R||gx-x>R)continue;const y=q(dv.getUint16(o+2,true)),D=Math.hypot(x-gx,y-gy);if(D>R)continue;const T=raw[o+9];if(T===8||T===9||(T===0&&D>250))continue;const a=raw[o+8]/256*Math.PI;L.push({x,y,D,h:dv.getUint16(o+4,true)/10,w:raw[o+6]/2,d:raw[o+7]/2,a,c:Math.cos(a),s:Math.sin(a),t:T,by:raw[o+11],gz:raw[o+10]?Hill.at(x,y):0,j:dv.getUint16(o,true)/65535*913+dv.getUint16(o+2,true)/65535*377})}}
+  for(const t of E.TB){if(Math.abs(t.x-gx)>1000+R||Math.abs(t.y-gy)>1000+R)continue;for(let i=t.s;i<t.s+t.n;i++){if(!(++c&2047))yield;const o=i*12,x=q(dv.getUint16(o,true));if(x-gx>R||gx-x>R)continue;const y=q(dv.getUint16(o+2,true)),D=Math.hypot(x-gx,y-gy);if(D>R)continue;const T=raw[o+9];if(!raw[o+6]||T===8||T===9||(T===0&&D>250))continue;const a=raw[o+8]/256*Math.PI;L.push({x,y,D,h:dv.getUint16(o+4,true)/10,w:raw[o+6]/2,d:raw[o+7]/2,a,c:Math.cos(a),s:Math.sin(a),t:T,by:raw[o+11],gz:raw[o+10]?Hill.at(x,y):0,j:dv.getUint16(o,true)/65535*913+dv.getUint16(o+2,true)/65535*377})}}
   L.sort((a,b)=>a.D-b.D);yield;
   // corpi con lo stesso centro: quello stretto comincia sopra quello largo
   const cen=new Map();for(const b of L){const k=Math.round(b.x)+','+Math.round(b.y);const l=cen.get(k);l?l.push(b):cen.set(k,[b])}

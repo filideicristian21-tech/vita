@@ -1,7 +1,8 @@
 // Nucleo comune agli shader: luce, cielo, ombre, nebbia. Posizioni sempre relative all'occhio.
 const COMMON=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
-layout(std140)uniform Fr{mat4 uSM,uSN;vec4 a_,b_,c_,d_,e_,f_,g_,h_,i_,j_;mat4 uSD;};
+layout(std140)uniform Fr{mat4 uSM,uSN;vec4 a_,b_,c_,d_,e_,f_,g_,h_,i_,j_;mat4 uSD;vec4 kk_;};
+#define uQF kk_.x
 #define uEye a_.xyz
 #define uTime a_.w
 #define uSun b_.xyz
@@ -62,13 +63,13 @@ uniform mediump sampler2DArrayShadow uShadow;
 const vec2 PD[8]=vec2[8](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),vec2(.519,.767),vec2(.185,-.893));
 float shad(vec3 w,vec3 n){float r=1.;vec4 q=uSN*vec4(w+n*.018,1.);vec2 e=abs(q.xy);float ed=max(e.x,e.y);
  float a=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.283;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));
- if(uSnR>0.&&ed<.97){vec3 p=q.xyz*.5+.5;float s=0.,o=1.7/float(textureSize(uShadow,0).x);p.z-=.00035;for(int i=0;i<8;i++)s+=texture(uShadow,vec4(p.xy+R*PD[i]*o,0.,p.z));r=s*.125;if(ed<.85)return r;}
+ if(uSnR>0.&&ed<.97){vec3 p=q.xyz*.5+.5;float s=0.,o=1.7/float(textureSize(uShadow,0).x);p.z-=.00035;int nt=uQF<.7?4:8;for(int i=0;i<nt;i++)s+=texture(uShadow,vec4(p.xy+R*PD[i]*o,0.,p.z));r=s/float(nt);if(ed<.85)return r;}
  float f=1.;if(uShR>0.){q=uSM*vec4(w+n*uShR*.0022,1.);vec3 p=q.xyz*.5+.5;float e2=max(abs(q.x),abs(q.y));if(e2<.98&&p.z<1.){float s=0.,o=1.2/float(textureSize(uShadow,0).x);p.z-=.0009;for(int i=0;i<4;i++)s+=texture(uShadow,vec4(p.xy+R*PD[i*2]*o,2.,p.z));f=mix(s*.25,1.,smoothstep(.85,.98,e2));}}
- if(uSnR>0.&&f>.01){q=uSD*vec4(w+n*.07,1.);float e2=max(abs(q.x),abs(q.y));if(e2<.98){vec3 p=q.xyz*.5+.5;float s=0.,o=1.5/float(textureSize(uShadow,0).x);p.z-=.0006;for(int i=0;i<6;i++)s+=texture(uShadow,vec4(p.xy+R*PD[i+1]*o,1.,p.z));f=min(f,mix(s/6.,1.,smoothstep(.80,.98,e2)));}}
+ if(uSnR>0.&&f>.01){q=uSD*vec4(w+n*.07,1.);float e2=max(abs(q.x),abs(q.y));if(e2<.98){vec3 p=q.xyz*.5+.5;float s=0.,o=1.5/float(textureSize(uShadow,0).x);p.z-=.0006;int nt=uQF<.7?3:6;for(int i=0;i<nt;i++)s+=texture(uShadow,vec4(p.xy+R*PD[i+1]*o,1.,p.z));f=min(f,mix(s/float(nt),1.,smoothstep(.80,.98,e2)));}}
  return mix(r,f,ed<.97&&uSnR>0.?smoothstep(.85,.97,ed):1.);}
 float ggx(vec3 n,vec3 v,vec3 l,float r,float f0){vec3 h=normalize(v+l);float a=r*r,nh=max(dot(n,h),0.),nl=max(dot(n,l),0.),nv=max(dot(n,v),.02),d=nh*nh*(a*a-1.)+1.;float D=a*a/(3.1416*d*d),k=a*.5,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k))*.25;return D*G*nl*(f0+(1.-f0)*pow(1.-max(dot(h,v),0.),5.));}
 `;
 const LIGHTS=`uniform vec4 uLt[6];
-vec3 lampSpec(vec3 w,vec3 n,vec3 v,float r,float f0){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 d=uLt[i].xyz-w;float r2=dot(d,d);s+=vec3(1.,.72,.45)*ggx(n,v,d/sqrt(r2),r,f0)*uLt[i].w/(r2+.3);}return s*uLampI;}
+vec3 lampSpec(vec3 w,vec3 n,vec3 v,float r,float f0){if(uLampI<.002)return vec3(0.);vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 d=uLt[i].xyz-w;float r2=dot(d,d);s+=vec3(1.,.72,.45)*ggx(n,v,d/sqrt(r2),r,f0)*uLt[i].w/(r2+.3);}return s*uLampI;}
 `;const WETG=`vec3 wetG(vec3 col,vec3 w,vec2 p,float px,float pk,float rough,float T){float pu=pudd(p)*pk;vec3 v=-normalize(w);vec3 n=mix(vec3(0,0,1),rip(p,px),pu*.9+.1);float mr=smoothstep(.02,.002,px);n=normalize(n+vec3(ns(p*60.)-.5,ns(p*60.+7.)-.5,0.)*.10*mr*(1.-pu)*rough);float nv=max(dot(n,v),.02);float F=.02+.98*pow(1.-nv,5.);col*=mix(1.,.52,uWet*(.72+.28*pu));vec3 r=reflect(-v,n);r.z=abs(r.z);vec3 e=envP(w,r,mix(4.4,.25+1.6*smoothstep(.02,.3,px),pu),T);float s=uLampI*.9+uNight;vec3 l=lampSpec(w,n,v,mix(.26,.07,pu),.03)*1.3;return mix(col,e,clamp((F*mix(.80,1.05,pu)+mix(.035,.05,pu))*uWet,0.,.95))+l*uWet;}
 `;

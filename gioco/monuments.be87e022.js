@@ -1,5 +1,5 @@
 // Luoghi simbolo di Los Angeles, modellati a mano in metri. Materiali: 1 pietra e finestre, 2 terracotta chiara con finestre, 3 acciaio curvo, 4 lettere bianche, 5 balconi, 6 cemento, 7 acciaio scuro, 8 rame verde, 9 vetro blu, 10 bianco, 11 tegole rosse, 12 luci colorate, 14 assi di legno, 15 prato, 16 giallo, 17 rosso, 18 glassa, 19 azzurro, 20 tribune, 21 ciambella
-let MON_SOLID=[];
+let MON_SOLID=[],MON_R=[];
 function buildMonuments(D){
  const out=[];let O=[0,0,0],R=0,H=100;const ord=.1;
  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},mul=(a,k)=>a.map(v=>v*k);
@@ -15,7 +15,8 @@ function buildMonuments(D){
  const line=(P,r,m,n=5)=>{for(let i=1;i<P.length;i++)tube(P[i-1],P[i],r,m,n)};
  const dome=(x,y,z,r,m,n=20,k=6,e=1)=>{n=Math.max(n,32);k=Math.max(k,10);const p=(i,j)=>{const a=i/k*1.555,q=j/n*6.2832,c=Math.cos(a),s=Math.sin(a);return[[x+Math.cos(q)*r*c,y+Math.sin(q)*r*c,z+r*e*s],nrm([Math.cos(q)*c*e,Math.sin(q)*c*e,s])]};for(let i=0;i<k;i++)for(let j=0;j<n;j++){const A=p(i,j),B=p(i,j+1),C=p(i+1,j+1),D_=p(i+1,j);quad(A[0],B[0],C[0],D_[0],m,[A[1],B[1],C[1],D_[1]])}};
  const gable=(x,y,z,w,d,h,m)=>{/* falde lungo x */const a=[x-w/2,y-d/2,z],b=[x+w/2,y-d/2,z],c=[x+w/2,y+d/2,z],e=[x-w/2,y+d/2,z],p=[x-w/2,y,z+h],q=[x+w/2,y,z+h];quad(a,b,q,p,m);quad(c,e,p,q,m);tri(b,c,q,10);tri(e,a,p,10)};
- const S=MON_SOLID=[],at=(k,rot,o)=>{const p=D.lm[k];O=[p[0],p[1],p[2]||0];R=rot;S.k=k},hard=(u,v,w,d,h)=>S.push([S.k,u*Math.cos(R)-v*Math.sin(R),u*Math.sin(R)+v*Math.cos(R),w,d,h,R]);
+ /* ogni monumento e un pezzo a se: si disegna solo se si vede */MON_R=[];const seg_=()=>{const s=out.length/10,l=MON_R[MON_R.length-1];if(l&&l.s===s)return;MON_R.push({s})};seg_();
+ const S=MON_SOLID=[],at=(k,rot,o)=>{seg_();const p=D.lm[k];O=[p[0],p[1],p[2]||0];R=rot;S.k=k},hard=(u,v,w,d,h)=>S.push([S.k,u*Math.cos(R)-v*Math.sin(R),u*Math.sin(R)+v*Math.cos(R),w,d,h,R]);
  // ---- la scritta sulla collina: nove lettere bianche alte 14 metri, ognuna alla sua quota
  {const g=D.sign[0]+Math.PI/2,L='HOLLYWOOD',P=D.lm.hollywood,c=Math.cos(g),s=Math.sin(g),hh=13.7,w=10.2,t=2.5;
   const off=[1.2,.2,.8,.1,.9,.0,.7,.2,1.0];const gz=[...Array(9)].map((_,i)=>{const u=(i-4)*12.1,x=P[0]+u*c,y=P[1]+u*s;return Hill.at(x,y)}),mz=gz.reduce((a,b)=>a+b)/9,mx=gz.reduce((a,b,i)=>a+(b-mz)*(i-4),0)/60;for(let i=0;i<9;i++){const u=(i-4)*12.1,f=off[i]*1.4-1,x=P[0]+u*c-f*s,y=P[1]+u*s+f*c;O=[x,y,mz+mx*(i-4)*.6+(gz[i]-mz)*.25+.6+off[i]];R=g;const b=(x0,x1,z0,z1)=>box((x0+x1)/2,0,z0,x1-x0,.7,z1-z0,4),sl=(xa,za,xb,zb,W)=>{for(const e of[-1,1]){const y=e*.35,A=[[xa-W/2,y,za],[xa+W/2,y,za],[xb+W/2,y,zb],[xb-W/2,y,zb]];quad(...(e<0?A:A.reverse()),4)}quad([xa-W/2,.35,za],[xa-W/2,-.35,za],[xb-W/2,-.35,zb],[xb-W/2,.35,zb],4);quad([xa+W/2,-.35,za],[xa+W/2,.35,za],[xb+W/2,.35,zb],[xb+W/2,-.35,zb],4)};const h=w/2,k=L[i];
@@ -65,7 +66,9 @@ function buildMonuments(D){
  // ---- le torri di Watts: guglie a traliccio
  at('watts',.5);for(const[x,y,h,r]of[[0,0,30.3,2.6],[7,1.5,29.8,2.5],[-6.5,-1,17,1.9],[13,-1,11,1.4],[-12,1,9,1.3]]){const n=10,m=Math.round(h/1.5),P=(i,k)=>{const q=i/n*6.2832+k*.1,f=1-k/m;return[x+Math.cos(q)*r*f,y+Math.sin(q)*r*f,k/m*h]};for(let k=0;k<m;k++)for(let i=0;i<n;i++){if(k%2===0)tube(P(i,k),P(i+1,k),.055,[17,19,8,16][(k>>1)%4],3);if(i%2===0)tube(P(i,k),P(i,k+1),.075,6,3)}tube([x,y,h],[x,y,h+1.6],.12,16,4);hard(x,y,r,r,h)}for(let i=0;i<26;i++){const q=i/26*6.2832;box(Math.cos(q)*21,Math.sin(q)*8,0,4.6,.35,2.2+.5*Math.sin(i*2),[11,19,10,16][i%4])}
  // ---- viadotto della Sesta: archi bianchi lungo la strada
- if(D.viad){const[x,y,a,w]=D.viad;O=[x,y,0];R=a;for(let i=-4;i<=4;i++)for(const s of[-1,1]){const u=i*52,Y=s*(w/2+3.6);line(Array.from({length:17},(_,k)=>{const q=k/16*2-1;return[u+q*25,Y+s*(1-q*q)*2.4,14.5*(1-q*q)*(i%2?.86:1.08)]}),.85,10,7);for(let k=1;k<8;k++){const q=k/8*2-1;tube([u+q*25,Y+s*(1-q*q)*2.4,14*(1-q*q)*(i%2?.86:1.08)],[u+q*25,Y,.2],.07,10,3)}}}
- // ---- torrette dei bagnini
+ seg_();if(D.viad){const[x,y,a,w]=D.viad;O=[x,y,0];R=a;for(let i=-4;i<=4;i++)for(const s of[-1,1]){const u=i*52,Y=s*(w/2+3.6);line(Array.from({length:17},(_,k)=>{const q=k/16*2-1;return[u+q*25,Y+s*(1-q*q)*2.4,14.5*(1-q*q)*(i%2?.86:1.08)]}),.85,10,7);for(let k=1;k<8;k++){const q=k/8*2-1;tube([u+q*25,Y+s*(1-q*q)*2.4,14*(1-q*q)*(i%2?.86:1.08)],[u+q*25,Y,.2],.07,10,3)}}}
+ seg_();// ---- torrette dei bagnini
  for(const[x,y,a]of D.hut||[]){O=[x,y,0];R=a;box(0,0,2.1,2.7,2.7,2.3,19,10);box(0,0,1.9,4.4,3.8,.18,10);loft([ring(rect(.3,0,4,3.7),4.4),ring(rect(.3,0,4,3.7),4.6)],19);box(1.37,0,2.9,.08,2.1,1.1,9);for(const u of[-1.6,1.6])for(const v of[-1.4,1.4])tube([u,v,1.95],[u*1.05,v*1.05,-.5],.09,10,4);for(let i=0;i<8;i++)tube([-2.2-i*.5,-.7,1.9-i*.27],[-2.2-i*.5,.7,1.9-i*.27],.06,10,3);for(const v of[-1.85,1.85])tube([-2.1,v,2.95],[2.1,v,2.95],.04,10,3)}
+ if(typeof Nuovi!=="undefined")Nuovi.mon(D,{at,hard,box,tube,line,prism,loft,ring,rect,circ,dome,gable,quad,tri,stadio});
+ for(let i=0;i<MON_R.length;i++){const r=MON_R[i],e=(i+1<MON_R.length?MON_R[i+1].s:out.length/10);r.n=e-r.s;let a=1e9,b=1e9,c=-1e9,d=-1e9,h=0;for(let j=r.s;j<e;j++){const x=out[j*10],y=out[j*10+1];if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y;h=Math.max(h,out[j*10+2])}r.x=(a+c)/2;r.y=(b+d)/2;r.r=Math.hypot(c-a,d-b)/2;r.h=h}MON_R=MON_R.filter(r=>r.n>0);
  return new Float32Array(out)}
