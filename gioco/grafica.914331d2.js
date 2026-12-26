@@ -1,5 +1,5 @@
 // Grafica: cinque livelli scelti dal giocatore, nitidezza che si adatta da sola e contatore dei fotogrammi
-const Graf=(()=>{const g={},K='vita-grafica';g.ver='9.0';
+const Graf=(()=>{const g={},K='vita-grafica';g.ver='9.1';
 /* q: ricchezza della scena. dp: limite dei pixel dello schermo. res: nitidezza. ms: bordi lisci. om: mappe d'ombra. gr,g1: raggio dell'erba. tr,ta: alberi in 3D e distanza dei lontani.
    lod: quanto lontano restano i dettagli. au,pk,pe: auto in marcia, parcheggiate, passanti. sp: ogni quanti fotogrammi si rifanno i riflessi. od: ogni quanti le ombre che si muovono. ds: distanza degli oggetti di strada */
 const P={basso:{n:'Basso',d:'Il più leggero, per telefoni vecchi',ta_:0,rg:0,qf:.35,q:.5,dp:2,res:.60,ms:2,om:1024,gr:8,g1:3,tr:26,ta:900,ld:2.4,l2:14,au:8,pk:10,pe:10,sp:5,od:2,ao:0,ds:.7,hd:0},

@@ -7,6 +7,8 @@ Vita a Los Angeles usa materiali creati da altri, con licenze libere.
 - **Automobile sportiva**: "Car Concept", Khronos glTF Sample Assets, https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificata: semplificata, senza loghi, colori diversi.
 - **Auto del traffico e parcheggiate**: "Generic passenger car pack" di Comrade1280, https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificate: semplificate, colori, targhe inventate, materiali nuovi.
 - **Alberi, cespugli, siepi, erba, idranti, armadietti, panchine, cestini, tavoli, massi, teli, scatole e sacchi**: modelli scansionati di Poly Haven, https://polyhaven.com, CC0. Semplificati e ricolorati.
+- **Divani, poltrone, sedie, tavoli, sgabelli, lampade, lampadari, piante in vaso, poltrone da barbiere, casse, fusti, estintori, telecamere e scale antincendio**: modelli di Poly Haven fatti in Blender o scansionati, https://polyhaven.com, CC0. Semplificati.
+- **Facciate di mattoni e di intonaco con finestre**: kit modulari "Modular Urban Apartments" e "Modular Factory Facade" di Poly Haven, CC0, fotografati in moduli.
 - **Nuvole**: cielo fotografato "Kloofendal 48d Partly Cloudy (Pure Sky)" di Poly Haven, CC0.
 - **Palme**: "Tropical pack" di 3TD, OpenGameArt, CC0.
 - **Tombini, asfalto rovinato, gomme da masticare a terra**: ambientCG, https://ambientcg.com, CC0.

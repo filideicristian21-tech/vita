@@ -6,7 +6,8 @@ const CITY=`#define uT 1.
 `;
 const WALLF=`// colore del muro: lo stesso per edificio e pezzi in rilievo
 vec3 wcol(int t,float e,float j){float e2=fract(e*7.31+j);bool G=t==2||t==3||t==7;int k=int(e2*11.99);vec3 pst=k<2?vec3(.68,.66,.61):k==2?vec3(.63,.57,.47):k==3?vec3(.62,.51,.37):k==4?vec3(.52,.47,.38):k==5?vec3(.36,.45,.49):k==6?vec3(.40,.44,.34):k==7?vec3(.60,.41,.29):k==8?vec3(.64,.54,.32):k==9?vec3(.27,.32,.36):k==10?vec3(.50,.33,.27):vec3(.25,.26,.255);vec3 w=t==4?mix(vec3(.50,.49,.46),vec3(.62,.59,.53),e2):t==1||t==0?pst:t==9?mix(vec3(.72,.70,.66),vec3(.55,.52,.48),e2):t==5?mix(vec3(.6,.58,.54),vec3(.45,.5,.54),e2):t==8?mix(vec3(.40,.41,.42),pst,.75):G?mix(vec3(.16,.17,.18),vec3(.46,.47,.47),e2):mix(vec3(.50,.43,.36),vec3(.63,.58,.51),e2);if(!G)w*=mix(t==0||t==1||t==9?vec3(.86,.84,.81):vec3(.70,.66,.61),vec3(1.),fract(e*5.7+j*1.3));return w;}
-int fsty(int t,int by,float h,vec2 hs){if(h<7.||min(hs.x,hs.y)<3.5)return 0;int s=(by*151+7)&255;return t==4?(s<120?1:s<190?2:3):t==1?(s<150?4:s<205?5:6):t==6?(s<110?5:s<200?4:6):(t==2||t==3||t==7)?(s<90?7:s<150?8:s<200?9:10):0;}
+bool matt(int t,int by,float h){return(t==1||t==4||t==6)&&h>7.&&((by*113+29)&255)<110;}
+int fsty(int t,int by,float h,vec2 hs){if(h<7.||min(hs.x,hs.y)<3.5||matt(t,by,h))return 0;int s=(by*151+7)&255;return t==4?(s<120?1:s<190?2:3):t==1?(s<150?4:s<205?5:6):t==6?(s<110?5:s<200?4:6):(t==2||t==3||t==7)?(s<90?7:s<150?8:s<200?9:10):0;}
 `;
 const FACS=[COMMON+CITY+`layout(location=0)in vec3 v;layout(location=1)in vec3 n;layout(location=2)in vec4 a;layout(location=3)in vec4 b;layout(location=4)in vec4 c;uniform vec4 uAn;
 out vec3 w,N,P;flat out vec3 S;flat out vec4 I;flat out vec3 A;void main(){float cs=cos(a.w),sn=sin(a.w);vec2 l=v.xy*b.xy;vec3 o=vec3(a.xy,a.z)+uAn.xyz;float D=length(o.xy);float k=1.-smoothstep(c.w*.80,c.w*.97,D);

@@ -1,7 +1,7 @@
 // Facciate in rilievo: balconi, solette, lesene, frangisole, cornici e impianti sui tetti attorno al giocatore
 const Fac=(()=>{const F={n:0,cells:[],R:430,ok:false},S1=b=>(b*73+41)&255,S2=b=>(b*151+7)&255;
  /* stile dell'edificio: la stessa tabella sta nello shader */
- const style=(t,by,h,w,d)=>{if(h<7||Math.min(w,d)<3.5)return 0;const s=S2(by);return t===4?(s<120?1:s<190?2:3):t===1?(s<150?4:s<205?5:6):t===6?(s<110?5:s<200?4:6):t===2||t===3||t===7?(s<90?7:s<150?8:s<200?9:10):0};
+ const style=(t,by,h,w,d)=>{if(h<7||Math.min(w,d)<3.5||Arredi.mt(t,by,h))return 0;const s=S2(by);return t===4?(s<120?1:s<190?2:3):t===1?(s<150?4:s<205?5:6):t===6?(s<110?5:s<200?4:6):t===2||t===3||t===7?(s<90?7:s<150?8:s<200?9:10):0};
  F.style=style;F.fw=(t,by)=>t===0?4.2:t===2||t===3||t===7?(S1(by)<128?1.55:2.4):t===4?3:3.2+1.2*S1(by)/255;F.fh=t=>t===0?3.3:3.7;
  const K=12;let A=null,cap=0,job=null,at=null,hk=0,buf=null;
  const rnd=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
@@ -25,7 +25,7 @@ const Fac=(()=>{const F={n:0,cells:[],R:430,ok:false},S1=b=>(b*73+41)&255,S2=b=>
      const k=(s1>>2)&3;const k2=(k+1)&3;face(k2,(r(9)-.5)*2,.9,.05,.42,.1,.75,4,120);}
     continue}
    if(t===5){ring(.18,h-.35,.42,3);if(D<260)for(let i=0;i<4;i++)base((i-1.5)*w*.45,0,h,1.6,Math.min(3,d*.5),1.1,4,240);continue}
-   const tall=h>60,G_=t===2||t===3||t===7,ph=(G_?h>9:t===1?h>26:h>17);
+   const tall=h>60,G_=t===2||t===3||t===7,ph=(G_?h>9:t===1?h>26:h>17)||Arredi.mt(t,by,h);
    // tetto: parapetto, corona, locale macchine, unita di trattamento aria
    ring(t===1||t===6?.38:.10,h-.42,t===1||t===6?.40:.30,t===1||t===6?1:G_?3:1);if(G_&&tall&&b.top&&s1>90)ring(.03,h,3+4*r(3),12);else ring(.02,h,1.15,9);
    if(b.top){const m=Math.min(w,d);if(m>5){base(0,(r(1)-.5)*d*.4,h,w*.8,d*.7,tall?4.2:2.9,0);if(tall&&s1>150){base(0,0,h+3,.7,.7,14+20*r(2),13);base(0,0,h+3,1.6,1.6,3,3)}
