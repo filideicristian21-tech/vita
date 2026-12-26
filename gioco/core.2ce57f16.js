@@ -75,6 +75,11 @@ const SHADOW=`uniform mediump sampler2DArray uMt;
 vec4 mT(vec2 u,float L,vec2 a,vec2 b){return textureGrad(uMt,vec3(u,L),a*pp_.z,b*pp_.z);}
 #ifdef LEG
 vec3 mtl(vec2 p,vec2 of,float L,float sc,float px,float bs,out vec3 nn){nn=vec3(0.,0.,1.);return pow(textureLod(uMt,vec3(p/sc+of,L),log2(max(px/sc*1100.,1.))).rgb,vec3(2.2))*2.;}
+#elif defined(TEL)
+/* telefono: una presa sola invece di cinque. Quale strato usare lo decide un puntino diverso a ogni fotogramma, la somma nel tempo li mescola; il rilievo viene dai pixel vicini */
+vec3 mtl(vec2 p,vec2 of,float L,float sc,float px,float bs,out vec3 nn){vec2 u=p/sc,dx=dFdx(u),dy=dFdy(u);if(L<4.5){float k=smoothstep(.40,.60,ns((p+of)/sc*.47+L*7.3)),z=fract(52.9829*fract(dot(floor(gl_FragCoord.xy*.5)+uFase*5.588,vec2(.06711,.00584))));u+=of;if(k>z){const mat2 R=mat2(.8,-.6,.6,.8);u=R*u*.87+.37;dx=R*dx*.87;dy=R*dy*.87;}}else u+=of;vec4 t=mT(u,L,dx,dy);nn=vec3(0.,0.,1.);
+ if(bs>0.&&px<.012*sc){float a=dFdx(t.a),b=dFdy(t.a),d=dx.x*dy.y-dx.y*dy.x;d=abs(d)<1e-12?1e-12:d;vec2 g=vec2(a*dy.y-b*dx.y,dx.x*b-dy.x*a)/d*bs/sc*smoothstep(.012*sc,.004*sc,px);nn=normalize(vec3(clamp(-g,-1.2,1.2),1.));}
+ return pow(t.rgb,vec3(2.2))*2.;}
 #else
 vec3 mtl(vec2 p,vec2 of,float L,float sc,float px,float bs,out vec3 nn){vec2 u=p/sc,dx=dFdx(u),dy=dFdy(u);float k=smoothstep(.40,.60,ns((p+of)/sc*.47+L*7.3));if(L>4.5)k=0.;u+=of;const mat2 R=mat2(.8,-.6,.6,.8);vec2 u2=R*u*.87+.37;vec4 t=k<.99?mT(u,L,dx,dy):vec4(0.);if(k>.01)t=mix(t,mT(u2,L,R*dx*.87,R*dy*.87),k);nn=vec3(0.,0.,1.);
  if(bs>0.&&px<.012*sc){float e=max(px/sc,1.2/1024.);vec2 q=k<.5?u:u2;float h0=mT(q,L,dx,dy).a,hx=mT(q+vec2(e,0.),L,dx,dy).a,hy=mT(q+vec2(0.,e),L,dx,dy).a;nn=normalize(vec3(vec2(h0-hx,h0-hy)*bs/(e*sc)*smoothstep(.012*sc,.004*sc,px),1.));}
