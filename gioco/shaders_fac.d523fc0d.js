@@ -31,7 +31,7 @@ void main(){int m=int(I.x+.5),t=int(I.w+.5);vec3 n=normalize(N),rd=normalize(w);
  else if(m==14){c=mix(W,vec3(.72,.70,.66),.5);if(px<.5)c*=1.-.20*smoothstep(.45,.8,ns(vec2(u*3.+I.y,z*.8)));float cp=smoothstep(S.z-.09,S.z-.07,z);c*=1.+.18*cp;}
  else if(m==15){c=z<.42?vec3(.30,.21,.14):vec3(.62,.60,.55);if(side&&z<.40&&abs(u)<L*.36)discard;}
  if((m==0||m==1||m==9||m==11||m==14)&&px<.25){vec3 mn;vec3 mk=mtl(side?vec2(u,z+I.y*3.):P.xy,vec2(floor(I.z*37.)*.31),fract(I.z*23.7)<.5?4.:2.,fract(I.z*23.7)<.5?4.2:1.8,px,.004,mn);c*=mix(vec3(1.),mk,smoothstep(.25,.08,px)*.8);if(side)n=normalize(n+normalize(cross(vec3(0,0,1),n))*mn.x*.7+vec3(0,0,1)*mn.y*.7);}
- float s=shad(w,n),nl=max(dot(n,uSun),0.);vec3 col=c*(irr(uAmb*(.72+.28*n.z)+(uAmb*.5+uSunC*max(uSun.z,0.)*.30)*vec3(.95,.78,.58)*.36*max(-n.z+.6,0.)*smoothstep(60.,0.,w.z+uEye.z),n,w)+uSunC*nl*s)+em;
+ float s=shad(w,n),nl=max(dot(n,uSun),0.);vec3 col=c*(irr(uAmb*(.72+.28*n.z)+(uAmb*.5+uSunC*max(uSun.z,0.)*.30)*vec3(.95,.78,.58)*.36*max(-n.z+.6,0.)*smoothstep(60.,0.,w.z+uEye.z),n,w)+uSunC*nl*s+uNight*vec3(1.,.77,.52)*.055*exp(-max(w.z+uEye.z,0.)*.085))+em;
  if(side&&A.z==0.&&(m==0||m==3))col*=mix(.8,1.,smoothstep(0.,.8,w.z+uEye.z));
  if(gl>0.){vec3 r=reflect(rd,n);float F=gl*.10+(1.-gl*.10)*pow(1.-abs(dot(rd,n)),5.)*(gl>.5?1.:.35);vec3 rf=envL(r,gl>.5?.6:3.)*tint;col=col*(1.-F)+rf*F;if(m==2&&al<.9)al=clamp(al+F*.9,0.,1.);}
  o=vec4(fin(col,w),al);}`];

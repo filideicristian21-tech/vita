@@ -100,5 +100,8 @@ float ggx(vec3 n,vec3 v,vec3 l,float r,float f0){vec3 h=normalize(v+l);float a=r
 `;
 const LIGHTS=`uniform vec4 uLt[6];
 vec3 lampSpec(vec3 w,vec3 n,vec3 v,float r,float f0){if(uLampI<.002)return vec3(0.);vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 d=uLt[i].xyz-w;float r2=dot(d,d);s+=vec3(1.,.72,.45)*ggx(n,v,d/sqrt(r2),r,f0)*uLt[i].w/(r2+.3);}return s*uLampI;}
+/* luce vera delle sei lampade piu vicine: superfici e chiome */
+vec3 lampD(vec3 w,vec3 n){if(uLampI<.002)return vec3(0.);float L=0.;for(int i=0;i<6;i++){vec3 d=uLt[i].xyz-w;float q=dot(d,d);L+=max(dot(n,d)/sqrt(q),0.)*uLt[i].w/(q+2.);}return L*uLampI*vec3(1.,.77,.52);}
+vec3 lampF(vec3 w){if(uLampI<.002)return vec3(0.);float L=0.;for(int i=0;i<6;i++){vec3 d=uLt[i].xyz-w;L+=uLt[i].w/(dot(d,d)+9.);}return L*uLampI*vec3(1.,.77,.52)*.55;}
 `;const WETG=`vec3 wetG(vec3 col,vec3 w,vec2 p,float px,float pk,float rough,float T){float pu=pudd(p)*pk;vec3 v=-normalize(w);vec3 n=mix(vec3(0,0,1),rip(p,px),pu*.9+.1);float mr=smoothstep(.02,.002,px);n=normalize(n+vec3(ns(p*60.)-.5,ns(p*60.+7.)-.5,0.)*.10*mr*(1.-pu)*rough);float nv=max(dot(n,v),.02);float F=.02+.98*pow(1.-nv,5.);col*=mix(1.,.52,uWet*(.72+.28*pu));vec3 r=reflect(-v,n);r.z=abs(r.z);vec3 e=envP(w,r,mix(4.4,.25+1.6*smoothstep(.02,.3,px),pu),T);float s=uLampI*.9+uNight;vec3 l=lampSpec(w,n,v,mix(.26,.07,pu),.03)*1.3;return mix(col,e,clamp((F*mix(.80,1.05,pu)+mix(.035,.05,pu))*uWet,0.,.95))+l*uWet;}
 `;
