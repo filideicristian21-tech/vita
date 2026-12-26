@@ -10,7 +10,7 @@ float hW(vec2 p){float h=0.;for(int i=0;i<12;i++){vec4 m=uRi[i];if(m.w>0.){float
 const FXS={
 acqua:[COMMON+AQ+`layout(location=0)in vec2 g;uniform mat4 uM;uniform vec4 uB4;uniform float uZ;out vec3 w;out vec2 P;void main(){P=mix(uB4.xy,uB4.zw,g);vec2 e=min(P-uB4.xy,uB4.zw-P);float ed=smoothstep(0.,.25,min(e.x,e.y));w=(uM*vec4(P,uZ+hW(P)*mix(.35,1.,ed),1.)).xyz;gl_Position=uVP*vec4(w,1.);}`,
 COMMON+SHADOW+LIGHTS+CAU+AQ+`in vec3 w;in vec2 P;uniform mat4 uM;uniform vec4 uB4;uniform sampler2D uSc_,uSd;uniform vec4 uCam;uniform vec4 uFo[12];out vec4 o;
-float lin(float d){float n=.07,f=42.;return 2.*n*f/(f+n-(2.*d-1.)*(f-n));}
+float lin(float d){float n=.07,f=42.;d=min(d*2.,1.);return 2.*n*f/(f+n-(2.*d-1.)*(f-n));}
 void main(){float t=length(w);vec3 v=-w/t;float px=t*uPix;vec2 g=vec2(0.);float e=.035;float h0=hW(P);g=vec2(hW(P+vec2(e,0.))-h0,hW(P+vec2(0.,e))-h0)/e;float f=5.2,am=.10;vec2 p=P;for(int i=0;i<3;i++){float k=smoothstep(.55,.12,f*px);vec2 z=p*f+uTime*vec2(.9,-.7)*(1.+float(i)*.5);float n0=ns(z);g+=am*k*vec2(ns(z+vec2(.3,0.))-n0,ns(z+vec2(0.,.3))-n0)*2.4*uCh;p=mat2(.8,.6,-.6,.8)*p;f*=2.2;am*=.72;}
  vec3 n=mat3(uM)*normalize(vec3(-g*.82,1.));vec2 S=vec2(textureSize(uSc_,0)),u=gl_FragCoord.xy/S;vec2 no=vec2(dot(n,vec3(uCam.xy,0.)),n.z-1.);
  bool sotto=dot(v,vec3(0.,0.,1.))<0.;vec3 li=uAmb*1.25+uSunC*max(uSun.z,0.)*.55;float zf=1./gl_FragCoord.w;vec4 fo=vec4(0.);

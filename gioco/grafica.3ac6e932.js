@@ -1,12 +1,12 @@
 // Grafica: cinque livelli scelti dal giocatore, nitidezza che si adatta da sola e contatore dei fotogrammi
-const Graf=(()=>{const g={},K='vita-grafica';g.ver='8.7';
+const Graf=(()=>{const g={},K='vita-grafica';g.ver='9.0';
 /* q: ricchezza della scena. dp: limite dei pixel dello schermo. res: nitidezza. ms: bordi lisci. om: mappe d'ombra. gr,g1: raggio dell'erba. tr,ta: alberi in 3D e distanza dei lontani.
    lod: quanto lontano restano i dettagli. au,pk,pe: auto in marcia, parcheggiate, passanti. sp: ogni quanti fotogrammi si rifanno i riflessi. od: ogni quanti le ombre che si muovono. ds: distanza degli oggetti di strada */
-const P={basso:{n:'Basso',d:'Il più leggero, per telefoni vecchi',qf:.35,q:.5,dp:2,res:.60,ms:2,om:1024,gr:8,g1:3,tr:26,ta:900,ld:2.4,l2:14,au:8,pk:10,pe:10,sp:5,od:2,ao:0,ds:.7,hd:0},
-medio:{n:'Medio',d:'Fluido e pulito',qf:.6,q:.61,dp:2,res:.80,ms:2,om:1536,gr:11,g1:4.2,tr:44,ta:1300,ld:3.4,l2:22,au:12,pk:16,pe:18,sp:3,od:1,ao:0,ds:.85,hd:0},
-alto:{n:'Alto',d:'Tutti gli effetti, buon equilibrio',qf:.8,q:.82,dp:2,res:.95,ms:4,om:1536,gr:15,g1:5.4,tr:64,ta:2000,ld:4.6,l2:32,au:18,pk:26,pe:28,sp:2,od:1,ao:1,ds:1,hd:0},
-ultra:{n:'Ultra',d:'Nitido e pieno di dettagli',qf:1,q:1,dp:2,res:1,ms:4,om:2048,gr:18,g1:6.4,tr:84,ta:2600,ld:6,l2:44,au:24,pk:36,pe:32,sp:1,od:1,ao:1,ds:1.15,hd:0},
-estremo:{n:'Estremo',d:'Il massimo: scalda e consuma di più',qf:1.4,q:1.2,dp:3,res:.92,ms:4,om:3072,gr:23,g1:8,tr:120,ta:4000,ld:9,l2:70,au:32,pk:48,pe:32,sp:1,od:1,ao:1,ds:1.35,hd:1}};
+const P={basso:{n:'Basso',d:'Il più leggero, per telefoni vecchi',ta_:0,rg:0,qf:.35,q:.5,dp:2,res:.60,ms:2,om:1024,gr:8,g1:3,tr:26,ta:900,ld:2.4,l2:14,au:8,pk:10,pe:10,sp:5,od:2,ao:0,ds:.7,hd:0},
+medio:{n:'Medio',d:'Fluido e pulito',ta_:1,rg:0,qf:.6,q:.61,dp:2,res:.80,ms:2,om:1536,gr:11,g1:4.2,tr:44,ta:1300,ld:3.4,l2:22,au:12,pk:16,pe:18,sp:3,od:1,ao:0,ds:.85,hd:0},
+alto:{n:'Alto',d:'Tutti gli effetti, buon equilibrio',ta_:1,rg:1,qf:.8,q:.82,dp:2,res:.95,ms:2,om:1536,gr:15,g1:5.4,tr:64,ta:2000,ld:4.6,l2:32,au:18,pk:26,pe:28,sp:2,od:1,ao:1,ds:1,hd:0},
+ultra:{n:'Ultra',d:'Nitido e pieno di dettagli',ta_:1,rg:1,qf:1,q:1,dp:2,res:1,ms:4,om:2048,gr:18,g1:6.4,tr:84,ta:2600,ld:6,l2:44,au:24,pk:36,pe:32,sp:1,od:1,ao:1,ds:1.15,hd:0},
+estremo:{n:'Estremo',d:'Il massimo: scalda e consuma di più',ta_:1,rg:1,qf:1.4,q:1.2,dp:3,res:.92,ms:4,om:3072,gr:23,g1:8,tr:120,ta:4000,ld:9,l2:70,au:32,pk:48,pe:32,sp:1,od:1,ao:1,ds:1.35,hd:1}};
 g.P=P;const sc=[Math.min(screen.width,screen.height),devicePixelRatio||1],ph=matchMedia('(pointer:coarse)').matches;
 /* prima volta: un iPhone recente parte da Alto, un telefono piccolo da Medio */
 const S={k:!ph?'ultra':sc[1]>=3&&sc[0]>=390?'alto':'medio',ad:1,fps:1,lim:0,m:0,leg:0};let sc0=0;try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s&&P[s.k]){sc0=1;Object.assign(S,s);if(!s.m)S.fps=Math.max(1,S.fps)}}catch{}S.m=1;
