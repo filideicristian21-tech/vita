@@ -113,12 +113,20 @@ const NEGOZIO=/*negozi*/`
 /* vetrine: stanze vere calcolate prima, tre piani in profondita piu pavimento. u: metri lungo il muro e altezza dal pavimento, rd: sguardo (destra, su, dentro), ty: che negozio e */
 uniform mediump sampler2DArray uNe;
 vec4 ne_(float x,float y,float ty,float l){return textureLod(uNe,vec3(x/6.4,y,ty),l);}
+/* tende di casa: p metri dal centro della finestra, h mezza misura, s seme; colore e quanto coprono */
+vec4 tenda(vec2 p,vec2 h,float s,float px){float k=fract(s*7.31),q=fract(s*13.7);if(k<.20)return vec4(0.);float fi=smoothstep(.030,.006,px),al;vec3 c=q<.38?vec3(.66,.63,.57):q<.62?vec3(.56,.56,.55):q<.78?vec3(.38,.33,.27):q<.90?vec3(.20,.24,.28):vec3(.45,.31,.23);
+ if(k>.66&&k<.88){/* veneziane abbassate a meta */float bl=h.y-2.*h.y*(.30+.72*fract(s*41.)),f=fract(p.y/.05);al=smoothstep(bl-.01,bl+.01+px,p.y)*mix(.88,smoothstep(.0,.16,f),fi);c=mix(vec3(.62,.61,.58),c,step(.7,q))*mix(.86,.60+.52*f,fi);if(p.y<bl+.035)c*=.8;return vec4(c,al);}
+ float w=p.x*47.+1.6*sin(p.x*8.+s*20.)+.45*sin(p.y*1.9+s*8.+p.x*5.),pl=.5+.5*sin(w);c*=mix(.82,mix(.46,1.08,pl*(.74+.26*sin(w*.37+s*5.))),fi)*(1.-.35*smoothstep(.22,.0,h.y-p.y));
+ if(k<.50){float a=h.x*(.50+.32*fract(s*29.))+.035*sin(p.y*2.1+s*9.)+.03*(h.y-p.y);al=smoothstep(.0,.015+px,abs(p.x)-a);}
+ else if(k<=.66){/* velo leggero */c=mix(c,vec3(.64,.635,.61)*mix(.86,.66+.36*pl,fi),.85);al=.70+.14*(1.-pl)*fi;}
+ else{float g=q>.5?1.:-1.,a=h.x*(.9-1.3*fract(s*29.));al=smoothstep(.0,.015+px,p.x*g+a-.0);}
+ return vec4(c,al);}
 vec3 negozio(vec2 u,vec3 rd,float ty,float px){vec3 r=rd/max(rd.z,.02);float S=float(textureSize(uNe,0).x),l=max(log2(max(px,1e-5)*S/6.4)+pp_.y*.7,0.),e=(.5+exp2(l)*.5)/2048.;float a=0.;vec3 c=vec3(0.);vec2 h=u+r.xy*.70;
  if(h.y>0.&&h.y<2.){vec4 t=ne_(h.x,clamp((1304.+(1.-h.y*.5)*448.)/2048.,.63672+e,.85547-e),ty,l);a=smoothstep(.30,.72,t.a);c=t.rgb*t.rgb*a;}
  if(a<.99){h=u+r.xy*1.75;if(h.y>0.&&h.y<1.8){vec4 t=ne_(h.x,clamp((800.+(1.-h.y/1.8)*504.)/2048.,.39063+e,.63672-e),ty,l);float b=smoothstep(.30,.72,t.a)*(1.-a);c+=t.rgb*t.rgb*b;a+=b;}}
  if(a<.99){float zf=r.y<-1e-3?-u.y/r.y:99.,zc=r.y>1e-3?(2.85-u.y)/r.y:99.;vec3 q;
   if(zf<3.15){vec4 t=ne_(u.x+r.x*zf,clamp((1752.+zf/3.4*296.)/2048.,.85547+e,1.-e),ty,l);q=t.rgb*t.rgb;}
-  else if(zc<3.15){vec2 g=vec2((fract((u.x+r.x*zc)/1.6)-.5)*1.6,min(abs(zc-.95),abs(zc-2.45)));float d=length(g);q=vec3(.36,.345,.32)*(.75+.5*exp(-d*2.2))+vec3(5.,4.3,3.3)*smoothstep(.075,.055,d);}
+  else if(zc<3.15){vec2 g=vec2((fract((u.x+r.x*zc)/1.6)-.5)*1.6,min(abs(zc-.95),abs(zc-2.45)));float d=length(g);q=ty>10.5?vec3(.40,.39,.37)*(1.15-.13*zc):vec3(.36,.345,.32)*(.75+.5*exp(-d*2.2))+vec3(5.,4.3,3.3)*smoothstep(.075,.055,d);}
   else{h=u+r.xy*3.15;vec4 t=ne_(h.x,clamp((1.-h.y/2.85)*800./2048.,e,.39063-e),ty,l);q=t.rgb*t.rgb;}
   c+=q*(1.-a);}
  return c;}
