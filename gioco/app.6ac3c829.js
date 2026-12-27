@@ -18,4 +18,12 @@ const APP=(()=>{const R=document.documentElement,A={rot:false,land:false};const 
  A.ask=()=>{$('turn').hidden=A.land||VW>620};
  addEventListener('resize',burst);addEventListener('orientationchange',burst);addEventListener('pageshow',burst);addEventListener('focusout',burst);document.addEventListener('visibilitychange',burst);document.addEventListener('fullscreenchange',burst);if(vv)vv.addEventListener('resize',burst);if(window.ResizeObserver)new ResizeObserver(()=>lay()).observe(pr);setInterval(chk,500);
  for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+ /* piu dita insieme: con un dito gia sullo schermo il telefono non manda il "clic" al secondo tasto. Qui ogni dito ha la sua storia e il clic lo diamo noi */
+ {const D=new Map(),SEL='button,a[href],label,summary,[role=button]',P0=[];const giusto=(r,x,y)=>{const e=document.elementFromPoint(x,y),b=e&&e.closest&&e.closest(SEL);if(!b)return null;if(b===r.b)return b;/* lista ridisegnata mentre il dito era giu: vale il tasto uguale nello stesso posto */return !r.b.isConnected&&b.textContent===r.x?b:null};
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isTrusted)return;const b=e.target.closest&&e.target.closest(SEL);const m=D.size>0;if(m)for(const r of D.values())r.m=1;D.set(e.pointerId,{b,x:b?b.textContent:'',px:e.clientX,py:e.clientY,m,s:0})},true);
+  addEventListener('pointermove',e=>{const r=D.get(e.pointerId);if(r&&!r.s&&Math.hypot(e.clientX-r.px,e.clientY-r.py)>22)r.s=1},true);
+  addEventListener('pointerup',e=>{const r=D.get(e.pointerId);D.delete(e.pointerId);if(!r||!r.b||r.s||!(r.m||!r.b.isConnected))return;const b=giusto(r,e.clientX,e.clientY);if(!b||b.disabled)return;P0.push([b,performance.now()]);if(P0.length>8)P0.shift();setTimeout(()=>{A.mio=1;try{b.click()}finally{A.mio=0}},0)},true);
+  addEventListener('pointercancel',e=>D.delete(e.pointerId),true);
+  /* se poi arriva anche quello del telefono non si conta due volte */addEventListener('click',e=>{if(A.mio||!e.isTrusted)return;const b=e.target.closest&&e.target.closest(SEL),n=performance.now();if(b&&P0.some(([q,t])=>q===b&&n-t<600)){e.stopImmediatePropagation();e.preventDefault()}},true);
+  const via=()=>D.clear();addEventListener('blur',via);document.addEventListener('visibilitychange',via);A.dita=()=>D.size}
  $('tOk').onclick=()=>{A.rot=true;lay(true);$('turn').hidden=true};$('tNo').onclick=()=>$('turn').hidden=true;lay(true);return A})();
